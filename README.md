@@ -1,65 +1,11 @@
-# Salón de Juegos Interactivos - GR3 (ISWD823)
+# RIP & Deal — Blackjack 21: Edición Apocalipsis Zombi (ISWD823 - GR3)
 
 **Autor:** Leonardo Maldonado  
 **Institución:** Escuela Politécnica Nacional (EPN)  
 **Materia:** Juegos Interactivos (ISWD823 - GR3)  
-**Tecnologías:** HTML5, CSS3 Moderno, JavaScript, Phaser 3, Web Audio API  
+**Tecnologías:** HTML5, CSS3 Moderno, JavaScript, Phaser 3 (`1376 × 768` Widescreen), Web Audio API  
 
 ---
-
-## 🎮 Plataforma y Menú Principal
-
-El proyecto cuenta con un **Menú Principal (Lobby de Juegos)** interactivo que permite alternar fluidamente entre dos juegos completos:
-
-1. **♠ Blackjack 21 Royale** (Casino interactivo profesional en Phaser 3)
-2. **🍒 Suerte & Fruta** (Máquina tragamonedas retro clásica de barrio de los años 80/90)
-
----
-
-## ♠ 1. Blackjack 21 Royale
-
-Implementación completa de un juego de cartas de casino sobre el framework **Phaser 3**.
-
-### Características:
-- **Gráficos procedimentales**: Generación dinámica de la baraja completa de 52 cartas y reverso ornamental mediante Canvas API sin dependencias externas de imágenes.
-- **5 denominaciones de fichas de casino**: $5, $25, $50, $100 y $500 con física de apilado.
-- **Mecánicas oficiales**: Blackjack Natural con pago 3 a 2, crupier obligatorio de pedir con 16 y plantarse con 17, carta oculta con animación 3D de volteo (flip), Pedir (Hit), Plantarse (Stand) y Doblar (Double Down).
-- **Easter Egg Cómico ("Tienda de Fichas de Broma")**:
-  - Si el jugador pierde sus fichas o baja a $20 o menos, se activa una ventana satírica con 3 paquetes exagerados (+500, +2,500 y +10,000 fichas).
-  - Incluye un formulario cómico con tarjeta de débito virtual interactiva, botón para rellenar tarjetas falsas y acreditación gratuita de fichas tras una divertida simulación bancaria.
-  - Disponible en cualquier momento desde el botón **"🛒 Tienda de Fichas"**.
-
-### Controles de Blackjack:
-- **Ratón**: Clic en fichas, botones y modales.
-- **Teclado**:
-  - <kbd>ESPACIO</kbd> o <kbd>H</kbd>: Pedir Carta (Hit)
-  - <kbd>S</kbd>: Plantarse (Stand)
-  - <kbd>D</kbd>: Doblar Apuesta (Double Down)
-  - <kbd>ENTER</kbd>: Repartir / Nueva Mano
-  - <kbd>C</kbd>: Limpiar Apuesta
-
----
-
-## 🍒 2. Suerte & Fruta (Taiwan Golden Star 90s)
-
-Inspirado en las míticas máquinas tragamonedas de barrio latinoamericano, basadas en clones de placas arcade taiwanesas y chinas de los años 80 y 90 (las famosas placas **Golden Star** / **Taiwan Fruit Machine** o **Super Alianza**):
-
-### Características y Mecánicas:
-- **Economía y Apuestas**:
-  - **100 Monedas Iniciales** disponibles para jugar.
-  - **Cada apuesta equivale a 5 monedas** por figura.
-- **Lanzamiento con Dirección**:
-  - El jugador puede elegir lanzar el giro hacia la **◀ IZQUIERDA (Antihorario)** o **DERECHA ▶ (Horario)** con botones directos.
-- **Cuadro Perimetral de 24 Luces LED**:
-  - Casillas con multiplicadores: **BAR (x50)**, **77 (x40)**, **Estrella (x30)**, **Sandía (x20)**, **Campana (x20)**, **Mango (x15)**, **Naranja (x10)** y **Manzana (x5)**.
-  - Casilla especial de **¡Bono Mario!** que dispara luces múltiples con premios aleatorios acumulados.
-  - Curva de aceleración y desaceleración progresiva con beeps digitales retro de 8 bits.
-- **Doble o Nada al Acertar la Pronosticada**:
-  - Si la luz frena en una figura apostada, se activa automáticamente el **Doble o Nada**: el jugador elige **◀ IZQUIERDA (1-6)** o **DERECHA (7-12) ▶** para duplicar sus monedas o puede presionar **💰 COBRAR PREMIO**.
-- **Pasarela Cómica en Bancarrota**:
-  - Si el jugador se queda sin monedas (< 5), se activa la misma pasarela satírica de tarjeta de débito para recargar +500, +2,500 o +10,000 monedas gratis (o pedir limosna +100).
-- **Bandeja Metálica y Expulsión Real de Monedas**:
-  - Al cobrar o ganar premios grandes, la máquina expulsa monedas doradas animadas que caen y rebotan en la bandeja inferior con traqueteo metálico.
 
 ## 🌐 Enlace a GitHub Pages (Juego en Vivo)
 
@@ -69,14 +15,59 @@ Puedes jugar directamente en línea a través de GitHub Pages:
 
 ---
 
+## 🧟‍♂️♠ Descripción General del Juego
+
+**RIP & Deal** es un juego de **Blackjack 21** ambientado en un mundo posapocalíptico zombi e ilustrado con estética de cómic oscuro. Tras convertir a toda la humanidad en muertos vivientes, los zombies descubrieron que sin cerebros que perseguir el aburrimiento era insoportable; como no les gusta pensar demasiado, coronaron al **Blackjack 21** como el rey indiscutible de los juegos de apuestas del inframundo.
+
+### ✨ Características Principales
+
+1. **Interfaz Artística Completa e Iluminación Exacta de Contornos**:
+   - Pantallas de **Inicio**, **Carga**, **Mapa de Casinos**, **Opciones**, **Pausa**, **Victoria**, **Derrota** y **Personalización (En Desarrollo)**.
+   - Iluminación de botones trazada exactamente sobre el polígono del borde de cada botón sin desplazamientos ni deformaciones de la interfaz.
+
+2. **Cinemática Estilo *The Witcher* (5 Capítulos Ilustrados)**:
+   - Narración capítulo por capítulo a pantalla completa con ilustraciones originales en el estilo artístico del juego (`story_1.png` a `story_5.png`), explicando el origen de las apuestas zombi y el reinado de **Don Putrefacto**.
+
+3. **Progresión por Mapa de 5 Casinos y 5 Tapices de Mesa Únicos**:
+   - Para superar un nivel y desbloquear el siguiente casino en el mapa, debes **dejar al Crupier sin un solo centavo (`$0`)**:
+     - **Casino 1 — *El Ataúd Dorado*** (Banca del Crupier: `$250`) · Tapiz **Verde Esmeralda de Cripta** con entramado de ondas del río tóxico.
+     - **Casino 2 — *La Ruleta Podrida*** (Banca del Crupier: `$400`) · Tapiz **Verde Musgo de Taberna** con tramado de rombos de cantina.
+     - **Casino 3 — *Feria del Hoyo Negro*** (Banca del Crupier: `$600`) · Tapiz **Púrpura Real de Carpa** con franjas radiales de circo.
+     - **Casino 4 — *Búnker del Colmillo*** (Banca del Crupier: `$900`) · Tapiz **Carbón y Brasas de Convoy** con marcas de neumáticos y anillos de fuego.
+     - **Casino 5 — *Trono del Rey Lich*** (Banca del Crupier: `$1,500`) · Tapiz **Carmesí Imperial y Oro** con filigrana gótica de rosetón de catedral.
+
+4. **Escenario de Mesa en Primera Persona Dibujado y Animado por Código**:
+   - **Don Putrefacto Articulado**: Cráneo anatómico detallado, mandíbula móvil sincronizada con sus frases ingeniosas (`DEALER_QUOTES`) y voz sintetizada (`Web Audio API`), costillas, abrigo con cuello de piel en doble capa, sombrero con pluma roja y manos esqueléticas articuladas que reparten desde el mazo.
+   - **Bandeja de Piedra con 5 Denominaciones de Fichas (`$5` a `$500`)**: Carriles tallados en piedra para fichas de **`$5`**, **`$25`**, **`$50`**, **`$100`** y **`$500`** con **5 contadores digitales LED** en tiempo real.
+   - **Grimorio `"REGLAS"` y Sabot de Cartas**: Libro interactivo sobre la mesa para consultar las reglas oficiales del Blackjack 21 en cualquier momento.
+
+---
+
+## 🎮 Controles
+
+- **Ratón**:
+  - Clic en las fichas de la bandeja de piedra (`$5`, `$25`, `$50`, `$100`, `$500`) para apostar.
+  - Clic en el mazo central o en **`REPARTIR`** para iniciar la mano.
+  - Clic en **`PEDIR`**, **`PLANTARSE`**, **`DOBLAR`** o **`LIMPIAR`**.
+  - Clic en el grimorio **`REGLAS`** sobre la mesa para abrir/cerrar el manual de reglas.
+- **Teclado**:
+  - <kbd>ESPACIO</kbd> o <kbd>H</kbd>: Pedir Carta (*Hit*)
+  - <kbd>S</kbd>: Plantarse (*Stand*)
+  - <kbd>D</kbd>: Doblar Apuesta (*Double Down*)
+  - <kbd>ENTER</kbd>: Repartir / Nueva Mano
+  - <kbd>C</kbd>: Limpiar Apuesta
+  - <kbd>ESC</kbd> o <kbd>P</kbd>: Menú de Pausa
+
+---
+
 ## 🚀 Cómo Ejecutar el Proyecto Localmente
 
-Puedes abrir directamente el archivo [index.html](file:///c:/Users/Leo/Desktop/EPN/JuegosInter/maldonado-leonardo-jueg-gr3/index.html) en tu navegador habitual, o levantarlo con un servidor local:
+Puedes abrir directamente el archivo [index.html](index.html) o levantarlo con un servidor local:
 
 ```bash
 # Servidor local con Python (en la raíz del proyecto)
-python -m http.server 8080
+python -m http.server 8090
 
 # Acceso en el navegador
-http://localhost:8080
+http://localhost:8090
 ```

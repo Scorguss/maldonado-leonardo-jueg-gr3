@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conceptos de Diseño en Salón de Juegos - Blackjack 21 & Suerte y Fruta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0e1628;
+            --bg-light: #f9fafb;
+            --text-dark: #0f172a;
+            --text-muted: #526077;
+            --text-light-muted: #94a3b8;
+            --accent-red: #ec3e3e;
+            --accent-red-soft: #fef2f2;
+            --card-bg: #ffffff;
+            --card-border: #eef1f6;
+            --asphalt-dark: #2c3e50;
+            --grass-green: #17c653;
+            --cyan-accent: #18bfff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #070b14;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Barra flotante de controles para modo interactivo (se oculta al imprimir/PDF) */
+        .deck-toolbar {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(14, 22, 40, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .deck-toolbar button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .deck-toolbar button:hover {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .deck-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Contenedor de diapositivas */
+        .slides-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+            padding: 32px 0 100px;
+        }
+
+        body.single-slide-mode .slides-wrapper {
+            padding: 0;
+            gap: 0;
+            height: 100vh;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        body.single-slide-mode .slide {
+            display: none;
+        }
+
+        body.single-slide-mode .slide.active-slide {
+            display: flex;
+        }
+
+        /* Diapositiva 16:9 exacta (1280 x 720 escalable) */
+        .slide {
+            width: 1280px;
+            height: 720px;
+            background: var(--bg-light);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 70px 110px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .slide.slide-dark {
+            background: var(--bg-dark);
+            color: #ffffff;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .slide-title {
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 42px;
+            line-height: 1.15;
+        }
+
+        .slide-title.center {
+            text-align: center;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 1: PORTADA
+           ========================================== */
+        .pill-badge {
+            background: var(--accent-red);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 10px 28px;
+            border-radius: 999px;
+            margin-bottom: 34px;
+            display: inline-block;
+        }
+
+        .cover-title {
+            font-size: 68px;
+            font-weight: 800;
+            line-height: 1.12;
+            color: #ffffff;
+            max-width: 980px;
+            margin-bottom: 28px;
+        }
+
+        .cover-subtitle {
+            font-size: 27px;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-bottom: 54px;
+        }
+
+        .cover-tags {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 19px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .cover-tags span.dot {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 2: ELEMENTOS FUNDAMENTALES
+           ========================================== */
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 28px;
+            width: 100%;
+            height: 430px;
+        }
+
+        .elem-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .elem-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--accent-red);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .elem-card h3 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .elem-card p {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 3: EL CICLO DE JUEGO
+           ========================================== */
+        .cycle-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 100%;
+            margin: 36px 0 68px;
+            padding: 0 20px;
+        }
+
+        .cycle-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 200px;
+        }
+
+        .cycle-box {
+            width: 88px;
+            height: 88px;
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 22px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: var(--accent-red);
+        }
+
+        .cycle-step h3 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .cycle-step p {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .cycle-arrow {
+            font-size: 28px;
+            color: #cbd5e1;
+            margin-top: 28px;
+            font-weight: 300;
+        }
+
+        .cycle-footer {
+            text-align: center;
+            font-size: 23px;
+            font-weight: 600;
+            color: var(--accent-red);
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 4: ARQUITECTURA DE ESCENAS
+           ========================================== */
+        .scene-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .scene-bar {
+            background: #ffffff;
+            border: 1px solid #eef1f6;
+            border-left: 6px solid var(--accent-red);
+            border-radius: 12px;
+            padding: 20px 32px;
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .scene-bar h3 {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .scene-bar p {
+            font-size: 19px;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 5: MUNDO VS. PANTALLA
+           ========================================== */
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 64px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .world-card {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-left: 5px solid #94a3b8;
+            border-radius: 14px;
+            padding: 28px 32px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .world-card.highlight {
+            border-left-color: var(--accent-red);
+        }
+
+        .world-card h3 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .world-card.highlight h3 {
+            color: var(--accent-red);
+        }
+
+        .world-card p {
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        .world-takeaway {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin-top: 28px;
+        }
+
+        .world-diagram {
+            width: 260px;
+            height: 500px;
+            background: #e2e8f0;
+            border-radius: 16px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 36px 22px;
+            position: relative;
+        }
+
+        .world-diagram-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.06em;
+            margin-bottom: 48px;
+        }
+
+        .screen-box-inner {
+            width: 196px;
+            height: 136px;
+            background: #e5dde6;
+            border: 3.5px solid var(--accent-red);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-red);
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.05em;
+            margin-bottom: 28px;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .screen-box-second {
+            width: 196px;
+            height: 146px;
+            background: #dbeafe;
+            border: 3px dashed #3b82f6;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-align: center;
+            padding: 8px;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 6: REGLAS DE CÁMARA / ESCENA
+           ========================================== */
+        .camera-layout {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 56px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .reticle-circle {
+            width: 310px;
+            height: 310px;
+            border: 6px solid var(--accent-red);
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reticle-line {
+            position: absolute;
+            background: var(--accent-red);
+        }
+
+        .reticle-line.top { width: 2px; height: 42px; top: 22px; left: 50%; transform: translateX(-50%); }
+        .reticle-line.bottom { width: 2px; height: 42px; bottom: 22px; left: 50%; transform: translateX(-50%); }
+        .reticle-line.left { height: 2px; width: 42px; left: 22px; top: 50%; transform: translateY(-50%); }
+        .reticle-line.right { height: 2px; width: 42px; right: 22px; top: 50%; transform: translateY(-50%); }
+
+        .rule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            font-size: 21px;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .rule-item-icon {
+            color: var(--accent-red);
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .code-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 19px;
+            color: var(--text-dark);
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 7: DISEÑO DE ASSETS PROCEDIMENTALES
+           ========================================== */
+        .character-showcase {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 36px;
+            margin: 6px 0 38px;
+        }
+
+        .card-sprite-demo {
+            width: 150px;
+            height: 215px;
+            background: #ffffff;
+            border: 4px solid #cbd5e1;
+            border-radius: 18px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-sprite-demo.red-card {
+            background: var(--accent-red);
+            border-color: #991b1b;
+            color: #ffffff;
+        }
+
+        .cols-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            width: 860px;
+            margin: 0 auto;
+        }
+
+        .mini-card {
+            background: #ffffff;
+            border: 1.5px solid #eef1f6;
+            border-radius: 14px;
+            padding: 24px 22px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        .mini-card h3 {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .mini-card p {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 8: FÍSICA Y MOVIMIENTO
+           ========================================== */
+        .physics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 54px 72px;
+            margin-top: 24px;
+        }
+
+        .physics-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        .physics-icon-box {
+            width: 72px;
+            height: 72px;
+            background: #ffffff;
+            border: 1.5px solid #eef1f6;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-red);
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .physics-item h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .physics-item p {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 9: EL SISTEMA DE REGLAS
+           ========================================== */
+        .rules-top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+
+        .surface-card {
+            border-radius: 16px;
+            padding: 42px 32px;
+            text-align: center;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 265px;
+        }
+
+        .surface-card.asphalt {
+            background: #2c3e50;
+        }
+
+        .surface-card.grass {
+            background: #17c653;
+        }
+
+        .surface-card h3 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .surface-card .big-metric {
+            font-size: 56px;
+            font-weight: 800;
+            margin-bottom: 18px;
+            line-height: 1;
+        }
+
+        .surface-card.asphalt .big-metric {
+            color: var(--cyan-accent);
+        }
+
+        .surface-card.grass .big-metric {
+            color: #d1fae5;
+        }
+
+        .surface-card p {
+            font-size: 17px;
+            opacity: 0.85;
+        }
+
+        .meta-rule-banner {
+            background: #ffffff;
+            border: 1.5px solid #eef1f6;
+            border-left: 6px solid var(--accent-red);
+            border-radius: 14px;
+            padding: 26px 36px;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+        }
+
+        .meta-rule-banner h3 {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .meta-rule-banner p {
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 10: DISEÑO DEL NIVEL / TABLERO
+           ========================================== */
+        .level-card-preview {
+            width: 270px;
+            height: 490px;
+            background: #17c653;
+            border-radius: 16px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px;
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 11: CAPA DE INTERFAZ (HUD)
+           ========================================== */
+        .hud-frame {
+            width: 680px;
+            height: 400px;
+            background: #b7f0d0;
+            border: 8px solid #0f172a;
+            border-radius: 14px;
+            margin: 0 auto 34px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-top-label {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0.05em;
+        }
+
+        .hud-timer-pill {
+            position: absolute;
+            top: 22px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 8px;
+        }
+
+        .hud-left-pill {
+            position: absolute;
+            top: 22px;
+            left: 24px;
+            background: #0f172a;
+            color: #facc15;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 8px;
+        }
+
+        .hud-wasd {
+            position: absolute;
+            bottom: 24px;
+            right: 28px;
+            display: grid;
+            grid-template-columns: repeat(3, 38px);
+            grid-template-rows: repeat(2, 38px);
+            gap: 5px;
+        }
+
+        .hud-key {
+            background: #5b7a6e;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hud-caption {
+            text-align: center;
+            font-size: 22px;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           DIAPOSITIVA 12: VICTORIA Y REPETICIÓN
+           ========================================== */
+        .victory-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin: 34px 0 58px;
+            font-size: 25px;
+            color: #94a3b8;
+        }
+
+        .victory-lines p:first-child {
+            color: #f8fafc;
+        }
+
+        .victory-footer {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent-red);
+        }
+
+        /* ==========================================
+           REGLAS DE IMPRESIÓN / EXPORTACIÓN PDF 16:9
+           ========================================== */
+        @page {
+            size: 1280px 720px;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                width: 1280px;
+                background: #ffffff;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .deck-toolbar {
+                display: none !important;
+            }
+
+            .slides-wrapper {
+                padding: 0 !important;
+                gap: 0 !important;
+                display: block !important;
+            }
+
+            .slide {
+                display: flex !important;
+                width: 1280px !important;
+                height: 720px !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                page-break-after: always;
+                break-after: page;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de navegación interactiva -->
+    <div class="deck-toolbar">
+        <button onclick="prevSlide()">◀ Anterior</button>
+        <span class="deck-counter" id="slide-counter">1 / 12</span>
+        <button onclick="nextSlide()">Siguiente ▶</button>
+        <button onclick="toggleMode()" id="btn-mode">Vista Diapositiva</button>
+        <button onclick="window.print()">🖨️ Exportar PDF</button>
+    </div>
+
+    <div class="slides-wrapper">
+
+        <!-- =====================================================
+             SLIDE 1: PORTADA
+             ===================================================== -->
+        <section class="slide slide-dark active-slide">
+            <div class="pill-badge">ANÁLISIS DE DISEÑO • HISTORIA ZOMBI</div>
+            <h1 class="cover-title">Conceptos de Diseño en<br>Blackjack 21 Post-Mortem</h1>
+            <p class="cover-subtitle">El apocalipsis pasó y a los zombies no les gusta pensar: solo sumar hasta 21.</p>
+            <div class="cover-tags">
+                <span>Cinemática</span>
+                <span class="dot">•</span>
+                <span>Crupier</span>
+                <span class="dot">•</span>
+                <span>Personajes</span>
+                <span class="dot">•</span>
+                <span>Reglas</span>
+                <span class="dot">•</span>
+                <span>Interfaz</span>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 2: ELEMENTOS FUNDAMENTALES
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title">Elementos Fundamentales</h2>
+            <div class="grid-2x2">
+                <div class="elem-card">
+                    <div class="elem-icon">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2.5c-3.34 0-10 1.68-10 5v2.5h20v-2.5c0-3.32-6.66-5-10-5z"/>
+                        </svg>
+                    </div>
+                    <h3>Protagonista (4 Zombies)</h3>
+                    <p>Larry, Lady Mortis, Roko o Dr. Necro frente al Crupier Don Putrefacto.</p>
+                </div>
+
+                <div class="elem-card">
+                    <div class="elem-icon">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="5"/>
+                            <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <h3>Meta</h3>
+                    <p>Superar a Don Putrefacto llegando a 21 sin usar ni una sola neurona.</p>
+                </div>
+
+                <div class="elem-card">
+                    <div class="elem-icon">
+                        <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.5 7H6.5C3.46 7 1 9.46 1 12.5S3.46 18 6.5 18h11c3.04 0 5.5-2.46 5.5-5.5S20.54 7 17.5 7zM9 13H7v2H5v-2H3v-2h2V9h2v2h2v2zm6.5 1.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                        </svg>
+                    </div>
+                    <h3>Acciones</h3>
+                    <p>Apostar fichas ($5–$500), pedir carta, plantarse, doblar o cambiar zombi.</p>
+                </div>
+
+                <div class="elem-card">
+                    <div class="elem-icon">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </div>
+                    <h3>Respuesta</h3>
+                    <p>Diálogos en vivo del Crupier y tu zombi, volteo 3D y audio sintetizado.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 3: EL CICLO DE JUEGO
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title center">El Ciclo de Juego (Sin Pensar)</h2>
+
+            <div class="cycle-row">
+                <div class="cycle-step">
+                    <div class="cycle-box">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                        </svg>
+                    </div>
+                    <h3>Mirar</h3>
+                    <p>Tu saldo y las cartas en el paño.</p>
+                </div>
+
+                <div class="cycle-arrow">&gt;</div>
+
+                <div class="cycle-step">
+                    <div class="cycle-box">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 3a9 9 0 0 0-9 9c0 4.97 4.03 9 9 9s9-4.03 9-9a9 9 0 0 0-9-9zm1 14h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                    </div>
+                    <h3>Decidir</h3>
+                    <p>¿Menos de 21? Pide o plántate.</p>
+                </div>
+
+                <div class="cycle-arrow">&gt;</div>
+
+                <div class="cycle-step">
+                    <div class="cycle-box">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9l-4-4h3V5h2v3h3l-4 4z"/>
+                        </svg>
+                    </div>
+                    <h3>Actuar</h3>
+                    <p>Don Putrefacto reparte y responde.</p>
+                </div>
+
+                <div class="cycle-arrow">&gt;</div>
+
+                <div class="cycle-step">
+                    <div class="cycle-box">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3>Evaluar</h3>
+                    <p>Ver reacción zombi, cobrar y repetir.</p>
+                </div>
+            </div>
+
+            <div class="cycle-footer">El Blackjack es el Rey porque los zombies no necesitan pensar.</div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 4: ARQUITECTURA DE ESCENAS
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title">Arquitectura de Escenas e Historia</h2>
+
+            <div class="scene-stack">
+                <div class="scene-bar">
+                    <h3>Boot &amp; Audio</h3>
+                    <p>Inicializa Phaser 3 y sintetizador Web Audio API (blips de voz zombi).</p>
+                </div>
+
+                <div class="scene-bar">
+                    <h3>Preloader</h3>
+                    <p>Dibuja en Canvas 52 cartas, fichas, al Crupier y a los 4 zombies.</p>
+                </div>
+
+                <div class="scene-bar">
+                    <h3>Cinemática (1–6)</h3>
+                    <p>Relata cuadro por cuadro el apocalipsis, el porqué y presenta personajes.</p>
+                </div>
+
+                <div class="scene-bar">
+                    <h3>Juego (Mesa)</h3>
+                    <p>Blackjack 21 contra Don Putrefacto (con Suerte &amp; Fruta en hibernación).</p>
+                </div>
+
+                <div class="scene-bar">
+                    <h3>Resolución</h3>
+                    <p>Evalúa la mano, anima expresiones del Crupier y repite apuesta.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 5: MUNDO VS. PANTALLA (LIENZO VS. VENTANA)
+             ===================================================== -->
+        <section class="slide">
+            <div class="split-layout">
+                <div>
+                    <h2 class="slide-title">Lienzo vs. Pantalla</h2>
+
+                    <div class="world-card">
+                        <h3>La Mesa (Phaser 3)</h3>
+                        <p>Dimensiones lógicas fijas: 1000 × 700 px.</p>
+                    </div>
+
+                    <div class="world-card highlight">
+                        <h3>El Gabinete y Ventana</h3>
+                        <p>Tablero perimetral 7 × 7 (820 px) con auto-escalado FIT.</p>
+                    </div>
+
+                    <div class="world-takeaway">
+                        Todo el tablero es visible de un vistazo.<br>
+                        ResizeObserver adapta la escala a cualquier monitor.
+                    </div>
+                </div>
+
+                <div>
+                    <div class="world-diagram">
+                        <div class="world-diagram-title">VIEWPORT</div>
+                        <div class="screen-box-inner">
+                            MESA PHASER<br>1000 × 700
+                        </div>
+                        <div class="screen-box-second">
+                            GABINETE LED<br>24 CASILLAS (7×7)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 6: REGLAS DE ESCENARIO Y VISTA
+             ===================================================== -->
+        <section class="slide">
+            <div class="camera-layout">
+                <div>
+                    <div class="reticle-circle">
+                        <div class="reticle-line top"></div>
+                        <div class="reticle-line bottom"></div>
+                        <div class="reticle-line left"></div>
+                        <div class="reticle-line right"></div>
+                        <svg width="86" height="86" viewBox="0 0 24 24" fill="#ec3e3e">
+                            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="slide-title" style="margin-bottom: 32px;">Reglas de Escenario</h2>
+                    <div class="rule-list">
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec3e3e" stroke-width="2.4">
+                                    <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#ec3e3e"/>
+                                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                                </svg>
+                            </div>
+                            <div>Encuadre cenital fijo centrado en la acción.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec3e3e" stroke-width="2.4" stroke-linecap="round">
+                                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                                </svg>
+                            </div>
+                            <div>Reparto animado con movimiento suave (Tweens).</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec3e3e" stroke-width="2.4">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>
+                                </svg>
+                            </div>
+                            <div>Tiene un límite: las cartas y fichas nunca salen del paño.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec3e3e" stroke-width="2.4" stroke-linecap="round">
+                                    <circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/>
+                                </svg>
+                            </div>
+                            <div><span class="code-pill">Scale.FIT:</span> mantiene proporción exacta en ventana.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 7: DISEÑO VISUAL Y ASSETS PROCEDIMENTALES
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title center" style="margin-bottom: 24px;">Diseño de Assets Procedimentales</h2>
+
+            <div class="character-showcase">
+                <!-- Carta generada -->
+                <div class="card-sprite-demo">
+                    <div style="position:absolute; top:12px; left:14px; font-weight:800; font-size:20px; color:#0f172a;">A♠</div>
+                    <div style="font-size:68px; color:#0f172a;">♠</div>
+                    <div style="position:absolute; bottom:12px; right:14px; font-weight:800; font-size:20px; color:#0f172a; transform:rotate(180deg);">A♠</div>
+                </div>
+
+                <!-- Ficha / Carrito Rojo Central -->
+                <div class="card-sprite-demo red-card" style="width: 165px; height: 230px;">
+                    <div style="width: 118px; height: 42px; background: #0f172a; border-radius: 8px; margin-bottom: 18px; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-weight:700; color:#facc15; font-size:18px;">77 • BAR</div>
+                    <div style="width: 78px; height: 78px; border-radius: 50%; border: 4px dashed #fde047; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px; background:rgba(0,0,0,0.25);">$100</div>
+                </div>
+            </div>
+
+            <div class="cols-3">
+                <div class="mini-card">
+                    <h3>Crupier y Zombies</h3>
+                    <p>Don Putrefacto y 4 apostadores zombis dibujados en Canvas.</p>
+                </div>
+                <div class="mini-card">
+                    <h3>Cinemática 1 a 6</h3>
+                    <p>Storyboard cuadro por cuadro con voz sintetizada y diálogos.</p>
+                </div>
+                <div class="mini-card">
+                    <h3>Identidad</h3>
+                    <p>Estética post-apocalíptica, oro y verde esmeralda de alto contraste.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 8: FÍSICA Y MOVIMIENTO (DINÁMICA Y ANIMACIÓN)
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title">Dinámica y Movimiento</h2>
+
+            <div class="physics-grid">
+                <div class="physics-item">
+                    <div class="physics-icon-box">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Tweens de Reparto</h3>
+                        <p>Sistema que desliza naipes y fichas aplicando interpolación Cubic.easeOut.</p>
+                    </div>
+                </div>
+
+                <div class="physics-item">
+                    <div class="physics-icon-box">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L8 6h3v5H6V8l-4 4 4 4v-3h5v5H8l4 4 4-4h-3v-5h5v3l4-4-4-4v3h-5V6h3l-4-4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Giro en Dos Direcciones</h3>
+                        <p>Lanzamiento seleccionable hacia la izquierda (antihorario) o derecha (horario).</p>
+                    </div>
+                </div>
+
+                <div class="physics-item">
+                    <div class="physics-icon-box">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 7c0-1.1-.9-2-2-2h-1v7h3V7zM9 13V4c0-.55-.45-1-1-1s-1 .45-1 1v9H5V6c0-.55-.45-1-1-1s-1 .45-1 1v10c0 3.31 2.69 6 6 6h4c3.31 0 6-2.69 6-6v-7h-2v6h-2V3c0-.55-.45-1-1-1s-1 .45-1 1v10H9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Frenado Progresivo</h3>
+                        <p>La luz del tablero reduce su velocidad paso a paso hasta detenerse en el premio.</p>
+                    </div>
+                </div>
+
+                <div class="physics-item">
+                    <div class="physics-icon-box">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Límites de Apuesta</h3>
+                        <p>Validación automática de saldo que impide apostar más allá de la banca.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 9: EL SISTEMA DE REGLAS
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title center">El Sistema de Reglas</h2>
+
+            <div class="rules-top-grid">
+                <div class="surface-card asphalt">
+                    <h3>Rey Blackjack 21</h3>
+                    <div class="big-metric">3 : 2</div>
+                    <p>Cero pensar: Don Putrefacto pide con 16 y se planta en 17.</p>
+                </div>
+
+                <div class="surface-card grass">
+                    <h3>Suerte &amp; Fruta</h3>
+                    <div class="big-metric">Hibernando</div>
+                    <p>Clausurada por los zombies: sus 24 luces LED mareaban sus cerebros.</p>
+                </div>
+            </div>
+
+            <div class="meta-rule-banner">
+                <div style="color: var(--accent-red); flex-shrink:0;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Regla de Bancarrota: Pasarela de Broma</h3>
+                    <p>Si el saldo baja de $20 o 5 monedas, la tienda satírica recarga fichas o da limosna (+100) gratis.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 10: DISEÑO DEL NIVEL Y TABLERO
+             ===================================================== -->
+        <section class="slide">
+            <div class="split-layout">
+                <div>
+                    <h2 class="slide-title">Diseño del Tablero</h2>
+
+                    <div class="rule-list">
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ec3e3e">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+                                </svg>
+                            </div>
+                            <div>El anillo arcade está trazado por 24 casillas LED perimetrales.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ec3e3e">
+                                    <path d="M12 2L4 12h3l-3 8h16l-3-8h3L12 2z"/>
+                                </svg>
+                            </div>
+                            <div>El paño esmeralda divide la zona del Crupier y la del Jugador.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ec3e3e">
+                                    <path d="M13 2h-2v3H4v4h15l2-2-2-2h-6V2zm-2 9H4v4h15l2-2-2-2h-8zm0 6v5h2v-5h-2z"/>
+                                </svg>
+                            </div>
+                            <div>BARAJA, APUESTA y BANDEJA ubican espacialmente.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ec3e3e">
+                                    <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+                                </svg>
+                            </div>
+                            <div>Las reglas y multiplicadores se leen visualmente sin instrucciones largas.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="level-card-preview">
+                        <!-- Zona Crupier arriba -->
+                        <div style="width: 180px; height: 32px; background:#0c3b2e; border: 2px solid #d4af37; border-radius: 6px; display:flex; align-items:center; justify-content:center; color:#f3e5ab; font-size:12px; font-weight:700;">CRUPIER (STAND 17)</div>
+
+                        <!-- Anillo central simulando curva / circuito -->
+                        <div style="width: 200px; height: 270px; background:#1e293b; border: 4px dashed #facc15; border-radius: 22px; display:flex; flex-direction:column; align-items:center; justify-content:space-around; padding:16px; color:#fff;">
+                            <div style="font-size:13px; color:#facc15; font-weight:800;">★ 24 LUCES LED ★</div>
+                            <div style="width:74px; height:74px; border-radius:50%; border:3px solid #ec3e3e; background:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#f8fafc;">APUESTA</div>
+                            <div style="font-size:12px; color:#38bdf8; font-weight:700;">PAYS 3 TO 2</div>
+                        </div>
+
+                        <!-- Bandeja / Jugador abajo -->
+                        <div style="width: 180px; height: 34px; background:#ffffff; border-radius: 6px; display:flex; align-items:center; justify-content:center; color:#0f172a; font-size:12px; font-weight:800;">JUGADOR / BANDEJA</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 11: CAPA DE INTERFAZ (HUD)
+             ===================================================== -->
+        <section class="slide">
+            <h2 class="slide-title center" style="margin-bottom: 30px;">Capa de Interfaz (HUD)</h2>
+
+            <div class="hud-frame">
+                <div class="hud-left-pill">SALDO: $1000</div>
+                <div class="hud-top-label" style="font-size: 11.5px; left: 48%;">VISTA CENITAL — TECLADO / RATÓN</div>
+                <div class="hud-timer-pill">CRÉDITOS: 0100</div>
+
+                <!-- Elemento central -->
+                <div style="width: 58px; height: 86px; background: #dc8a78; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);"></div>
+
+                <!-- Teclas de acceso rápido abajo a la derecha -->
+                <div class="hud-wasd">
+                    <div></div>
+                    <div class="hud-key">HIT</div>
+                    <div></div>
+                    <div class="hud-key">S</div>
+                    <div class="hud-key">D</div>
+                    <div class="hud-key">⏎</div>
+                </div>
+            </div>
+
+            <div class="hud-caption">Información estática superpuesta. Siempre visible sobre la partida.</div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 12: VICTORIA Y REPETICIÓN
+             ===================================================== -->
+        <section class="slide slide-dark">
+            <div style="color: var(--accent-red); margin-bottom: 18px;">
+                <svg width="68" height="68" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M5 3v18h2v-7h12V4H7V3H5zm2 3h3v3H7V6zm3 3h3v3h-3V9zm3-3h3v3h-3V6zm3 3h1v3h-1V9zm-9 3h3v1H7v-1zm6 0h3v1h-3v-1z"/>
+                </svg>
+            </div>
+
+            <h2 class="cover-title" style="font-size: 60px; margin-bottom: 10px;">Victoria y Repetición</h2>
+
+            <div class="victory-lines">
+                <p>Partidas rápidas; resolución inmediata en cada mano o giro.</p>
+                <p>Saldo, historial (V / D / E) y multiplicadores como métricas claras.</p>
+                <p>Reinicio con un clic, repitiendo la apuesta anterior sin volver al menú.</p>
+            </div>
+
+            <div class="victory-footer">FRICCIÓN CERO HACIA LA REVANCHA</div>
+        </section>
+
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const counterEl = document.getElementById('slide-counter');
+        const btnMode = document.getElementById('btn-mode');
+        let currentSlide = 0;
+        let singleMode = false;
+
+        function updateSlideView() {
+            slides.forEach((s, idx) => {
+                s.classList.toggle('active-slide', idx === currentSlide);
+            });
+            counterEl.textContent = `${currentSlide + 1} / ${slides.length}`;
+            if (!singleMode) {
+                slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            updateSlideView();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            updateSlideView();
+        }
+
+        function toggleMode() {
+            singleMode = !singleMode;
+            document.body.classList.toggle('single-slide-mode', singleMode);
+            btnMode.textContent = singleMode ? 'Vista Vertical' : 'Vista Diapositiva';
+            updateSlideView();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+    </script>
+</body>
+</html>
