@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIP &amp; DEAL: El Trono del Blackjack 21 | Sitio Oficial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PARTÍCULAS DE BRASAS Y CENIZA FLOTANTE -->
+  <canvas id="ember-canvas"></canvas>
+
+  <!-- BARRA SUPERIOR ESTILO BATTLE.NET / BLIZZARD -->
+  <div class="bnet-topbar">
+    <div class="bnet-container">
+      <div class="bnet-left">
+        <span class="bnet-skull">💀</span>
+        <span class="bnet-brand">UNDEAD.NET</span>
+        <span class="bnet-divider">|</span>
+        <a href="#inicio" class="bnet-link active">RIP &amp; DEAL</a>
+        <a href="../presentacion.html" class="bnet-link">Conceptos de Diseño</a>
+        <a href="https://github.com/Scorguss/maldonado-leonardo-jueg-gr3" target="_blank" rel="noopener" class="bnet-link">Repositorio EPN (GR3)</a>
+      </div>
+      <div class="bnet-right">
+        <span class="bnet-status"><span class="pulse-dot"></span> Reino: Cripta Estigia (En Línea)</span>
+        <a href="../index.html" class="bnet-account-btn">Jugar en el Navegador</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR PRINCIPAL FLOTANTE ESTILO WORLD OF WARCRAFT -->
+  <header class="wow-navbar" id="wow-navbar">
+    <div class="nav-inner">
+      <a href="#inicio" class="nav-logo-group">
+        <img src="../assets/logo_rir_deal.png" alt="RIP & Deal Logo" class="nav-logo-img" />
+        <div class="nav-logo-text">
+          <span class="nav-logo-title">RIP &amp; DEAL</span>
+          <span class="nav-logo-sub">BLACKJACK 21 · POST-MORTEM</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#historia" class="nav-item">Historia</a>
+        <a href="#jugabilidad" class="nav-item">La Mesa</a>
+        <a href="#reinos" class="nav-item">Los 5 Casinos</a>
+        <a href="#apostadores" class="nav-item">Apostadores</a>
+        <a href="#galeria" class="nav-item">Medios</a>
+      </nav>
+
+      <div class="nav-cta-group">
+        <a href="#jugar-embebido" class="btn-wow-secondary">Vista Previa</a>
+        <a href="../index.html" class="btn-wow-primary">
+          <span class="btn-gem"></span>
+          <span>JUGAR AHORA</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECCIÓN HERO ÉPICA ESTILO WORLD OF WARCRAFT -->
+  <section class="hero-section" id="inicio">
+    <div class="hero-bg-parallax" id="hero-bg"></div>
+    <div class="hero-vignette"></div>
+
+    <div class="hero-content">
+      <div class="hero-expansion-badge">
+        <span class="ornament-wing left"></span>
+        <span class="badge-text">EXPANSIÓN OFICIAL · CRÓNICAS DEL APOCALIPSIS</span>
+        <span class="ornament-wing right"></span>
+      </div>
+
+      <img src="../assets/logo_rir_deal.png" alt="RIP & Deal" class="hero-main-logo" />
+
+      <h1 class="hero-headline">
+        EL MUNDO MURIÓ.<br />
+        <span class="gold-gradient-text">LA BANCA SIGUE ABIERTA.</span>
+      </h1>
+
+      <p class="hero-lead">
+        Tras la caída de la humanidad, los muertos vivientes descubrieron que pensar cansa demasiado el cerebro seco.
+        Solo un juego sobrevivió a la extinción: <strong>sumar hasta 21</strong>. Desafía al legendario Crupier
+        <strong>Don Putrefacto</strong>, conquista los <strong>5 Casinos del Inframundo</strong> y déjalo sin un solo centavo.
+      </p>
+
+      <div class="hero-actions">
+        <a href="../index.html" class="btn-wow-hero-gold">
+          <span class="btn-shine"></span>
+          ENTRAR AL CASINO (JUGAR GRATIS)
+        </a>
+        <a href="#crónicas-modal" class="btn-wow-hero-dark" id="btn-open-trailer">
+          <span class="play-icon">▶</span> VER CINEMÁTICA DE HISTORIA
+        </a>
+      </div>
+
+      <!-- TARJETAS RÁPIDAS INFERIORES DEL HERO (NOTICIAS / PARCHES ESTILO WOW) -->
+      <div class="hero-news-strip">
+        <a href="#historia" class="news-card">
+          <div class="news-thumb" style="background-image: url('../assets/story_1.png')">
+            <span class="news-tag">LORECRAFT</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date">CAPÍTULOS I - V</span>
+            <h3>El Día Después del Fin: ¿Por qué Blackjack?</h3>
+          </div>
+        </a>
+
+        <a href="#jugabilidad" class="news-card">
+          <div class="news-thumb" style="background-image: url('../assets/screen_mesa_base.png')">
+            <span class="news-tag">JUGABILIDAD</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date"> CÁMARA EN 1.ª PERSONA</span>
+            <h3>Don Putrefacto Articulado y Fichas de $5 a $500</h3>
+          </div>
+        </a>
+
+        <a href="#reinos" class="news-card">
+          <div class="news-thumb" style="background-image: url('../assets/screen_mapa.png')">
+            <span class="news-tag">CAMPAÑA</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date">5 MESAS Y TAPICES</span>
+            <h3>Ruta del Río Estigio: Desbloquea los 5 Casinos</h3>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN 1: CRÓNICAS DEL APOCALIPSIS (CARRUSEL ESTILO THE WITCHER / WOW LORE) -->
+  <section class="lore-section" id="historia">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CRÓNICAS DEL INFRAMUNDO</span>
+        <h2 class="section-title">LA HISTORIA DETRÁS DE LA BARAJA</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Explora los 5 capítulos ilustrados que narran cómo la humanidad cayó en la putrefacción y encontró en el Blackjack 21 su única razón para existir.
+        </p>
+      </div>
+
+      <!-- VISOR INTERACTIVO DE CAPÍTULOS -->
+      <div class="lore-showcase">
+        <div class="lore-tabs" id="lore-tabs">
+          <button class="lore-tab active" data-chapter="0">
+            <span class="tab-roman">I</span>
+            <span class="tab-name">El Aburrimiento</span>
+          </button>
+          <button class="lore-tab" data-chapter="1">
+            <span class="tab-roman">II</span>
+            <span class="tab-name">Fiebre de Apuestas</span>
+          </button>
+          <button class="lore-tab" data-chapter="2">
+            <span class="tab-roman">III</span>
+            <span class="tab-name">Frutas Clausuradas</span>
+          </button>
+          <button class="lore-tab" data-chapter="3">
+            <span class="tab-roman">IV</span>
+            <span class="tab-name">El Rey es el 21</span>
+          </button>
+          <button class="lore-tab" data-chapter="4">
+            <span class="tab-roman">V</span>
+            <span class="tab-name">Don Putrefacto</span>
+          </button>
+        </div>
+
+        <div class="lore-stage wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <div class="lore-image-wrapper">
+            <img src="../assets/story_1.png" alt="Capítulo de Historia" id="lore-active-img" class="lore-img" />
+            <div class="lore-img-gradient"></div>
+          </div>
+
+          <div class="lore-narrative-panel">
+            <div class="lore-chapter-badge" id="lore-active-badge">CAPÍTULO I · CRÓNICA POST-MORTEM</div>
+            <h3 class="lore-chapter-title" id="lore-active-title">EL DÍA DESPUÉS DEL APOCALIPSIS</h3>
+            <blockquote class="lore-quote" id="lore-active-quote">
+              «Gruñíamos mirando al techo durante semanas… ya no quedaba ni un solo cerebro fresco que perseguir.»
+            </blockquote>
+            <p class="lore-body" id="lore-active-desc">
+              El apocalipsis pasó y convirtió a toda la humanidad en zombies. Pero nadie les advirtió la peor parte: sin humanos vivos para cazar, la eternidad se volvió insoportablemente aburrida.
+            </p>
+            <div class="lore-controls">
+              <button class="btn-wow-nav" id="lore-prev">◀ Capítulo Anterior</button>
+              <span class="lore-counter" id="lore-counter">1 / 5</span>
+              <button class="btn-wow-nav" id="lore-next">Siguiente Capítulo ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN 2: JUGABILIDAD EN 1.ª PERSONA Y ARSENAL DE LA MESA -->
+  <section class="gameplay-section" id="jugabilidad">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">SISTEMA DE JUEGO E INTERFAZ</span>
+        <h2 class="section-title">LA MESA DE DON PUTREFACTO</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Diseñado y animado procedimentalmente en primera persona sobre Phaser. Haz clic en los puntos interactivos de la mesa para inspeccionar cada mecánica.
+        </p>
+      </div>
+
+      <div class="gameplay-interactive-grid">
+        <!-- MAPA INTERACTIVO DE LA MESA CON HOTSPOTS -->
+        <div class="table-preview-box wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <img src="../assets/screen_mesa_base.png" alt="Mesa de Blackjack en Primera Persona" class="table-diagram-img" />
+
+          <!-- Hotspots interactivos -->
+          <button class="hotspot active" style="top: 34%; left: 48%;" data-feature="crupier" aria-label="Don Putrefacto">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">1</span>
+          </button>
+
+          <button class="hotspot" style="top: 76%; left: 14%;" data-feature="fichas" aria-label="Bandeja de Piedra $5 a $500">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">2</span>
+          </button>
+
+          <button class="hotspot" style="top: 58%; left: 70%;" data-feature="sabot" aria-label="Sabot y Reparto Articulado">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">3</span>
+          </button>
+
+          <button class="hotspot" style="top: 78%; left: 74%;" data-feature="grimorio" aria-label="Grimorio de Reglas">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">4</span>
+          </button>
+        </div>
+
+        <!-- PANEL DESCRIPTIVO DE LA MECÁNICA SELECCIONADA -->
+        <div class="feature-inspector-card wow-frame">
+          <div class="inspector-header">
+            <span class="inspector-tag" id="feat-tag">01 · JEFE DE MESA ARTICULADO</span>
+            <h3 class="inspector-title" id="feat-title">Don Putrefacto: Crupier Esquelético Vivo</h3>
+          </div>
+          <p class="inspector-desc" id="feat-desc">
+            Dibujado con cráneo anatómico de alta precisión, suturas craneales, costillas expuestas, abrigo con cuello de piel sintética en doble capa y sombrero con pluma carmesí. Su mandíbula se articula en tiempo real al ritmo de sus diálogos sarcásticos y voz sintetizada mientras sus manos esqueléticas reparten cada carta.
+          </p>
+
+          <div class="inspector-stats" id="feat-stats">
+            <div class="stat-pill">
+              <span class="stat-label">Regla de la Casa</span>
+              <span class="stat-val">Pide con 16 · Se planta en 17</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Pago Blackjack Natural</span>
+              <span class="stat-val">3 a 2 (1.5x instantáneo)</span>
+            </div>
+          </div>
+
+          <!-- SELECTOR DE LAS 5 FICHAS DE PIEDRA -->
+          <div class="chips-showcase-box">
+            <div class="chips-box-title">DENOMINACIONES DE LA BANDEJA DE PIEDRA ($5 — $500)</div>
+            <div class="chips-row">
+              <div class="chip-token chip-5" data-quote="«¿Cinco pesitos? ¡Hasta una rata zombi apuesta con más agallas!»">
+                <span class="chip-inner">$5</span>
+                <small>Lima</small>
+              </div>
+              <div class="chip-token chip-25" data-quote="«Veinticinco monedas... empieza a oler a cartílago quemado.»">
+                <span class="chip-inner">$25</span>
+                <small>Fuego</small>
+              </div>
+              <div class="chip-token chip-50" data-quote="«Cincuenta al paño. Mis falanges empiezan a tomar calor.»">
+                <span class="chip-inner">$50</span>
+                <small>Cripta</small>
+              </div>
+              <div class="chip-token chip-100" data-quote="«¡Cien del ala! Así apostaban los magnates antes de pudrirse.»">
+                <span class="chip-inner">$100</span>
+                <small>Real</small>
+              </div>
+              <div class="chip-token chip-500" data-quote="«¡Quinientos de golpe! ¡O me dejas en la calle o te quedas en los huesos!»">
+                <span class="chip-inner">$500</span>
+                <small>Sangre</small>
+              </div>
+            </div>
+            <p class="chip-dealer-reaction" id="chip-quote">
+              💬 <em>Haz clic en una ficha o punto de la mesa para escuchar a Don Putrefacto...</em>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN 3: LOS 5 REINOS / CASINOS Y SUS TAPICES DE MESA -->
+  <section class="realms-section" id="reinos">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CAMPAÑA DE PROGRESIÓN · RÍO ESTIGIO</span>
+        <h2 class="section-title">LOS 5 CASINOS Y SUS TAPICES SAGRADOS</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Solo hay una forma de avanzar al siguiente casino: <strong>dejar la banca del Crupier en $0</strong>. Cada reino cuenta con un diseño de tapiz de mesa exclusivo y una reserva de oro cada vez más letal.
+        </p>
+      </div>
+
+      <!-- SELECTOR DE LOS 5 CASINOS ESTILO ZONAS DE AZEROTH -->
+      <div class="realms-selector">
+        <button class="realm-btn active" data-realm="0">
+          <img src="../assets/node_mapa_1.png" alt="Casino 1" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL I</span>
+            <span class="realm-name">El Ataúd Dorado</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="1">
+          <img src="../assets/node_mapa_2.png" alt="Casino 2" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL II</span>
+            <span class="realm-name">La Ruleta Podrida</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="2">
+          <img src="../assets/node_mapa_3.png" alt="Casino 3" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL III</span>
+            <span class="realm-name">Feria del Hoyo Negro</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="3">
+          <img src="../assets/node_mapa_4.png" alt="Casino 4" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL IV</span>
+            <span class="realm-name">Búnker del Colmillo</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="4">
+          <img src="../assets/node_mapa_5.png" alt="Casino 5" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL V · FINAL</span>
+            <span class="realm-name">Trono del Rey Lich</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- TARJETA DETALLE DEL CASINO Y VISTA PREVIA DEL TAPIZ -->
+      <div class="realm-detail-card wow-frame" id="realm-detail-card">
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+
+        <div class="realm-visual-col">
+          <div class="tapestry-preview" id="realm-tapestry-box" data-pattern="crypt_waves">
+            <div class="tapestry-wood-rim">
+              <div class="tapestry-felt" id="tapestry-felt">
+                <div class="tapestry-emblem" id="tapestry-emblem">⚰️</div>
+                <div class="tapestry-circle-label">CÍRCULO DE APUESTA</div>
+              </div>
+            </div>
+          </div>
+          <span class="tapestry-caption" id="realm-tapestry-name">Tapiz I: Verde Esmeralda de Cripta (Ondas del Río Tóxico)</span>
+        </div>
+
+        <div class="realm-info-col">
+          <div class="realm-badge-row">
+            <span class="realm-difficulty" id="realm-diff">DIFICULTAD: INICIADO</span>
+            <span class="realm-bankroll" id="realm-bank">BANCA DEL CRUPIER: $250</span>
+          </div>
+          <h3 class="realm-heading" id="realm-title">Casino I — El Ataúd Dorado</h3>
+          <p class="realm-lore" id="realm-desc">
+            Construido sobre un antiguo banco subterráneo inundado por el río de lodo verde. Aquí llegan los recién convertidos con sus primeras monedas oxidadas intentando desplumar a Don Putrefacto por primera vez.
+          </p>
+          <div class="realm-specs">
+            <div class="spec-item">
+              <span class="spec-key">Condición de Victoria</span>
+              <span class="spec-val" id="realm-win">Reducir los $250 del Crupier a $0</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-key">Diseño de Paño</span>
+              <span class="spec-val" id="realm-felt-spec">Fieltro Esmeralda #3B8C75 con ribete tóxico #B8E866</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-key">Desbloquea</span>
+              <span class="spec-val" id="realm-unlock">Acceso en barca a Casino II: La Ruleta Podrida</span>
+            </div>
+          </div>
+          <a href="../index.html" class="btn-wow-primary">Desafiar esta Mesa</a>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN 4: CLASES / APOSTADORES NO-MUERTOS (ESTILO SELECTOR DE RAZAS/CLASES WOW) -->
+  <section class="champions-section" id="apostadores">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CAMPEONES DE LA CRIPTA</span>
+        <h2 class="section-title">ELenco DEL INFRAMUNDO</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Conoce a las figuras que habitan los salones de <strong>RIP &amp; Deal</strong>, desde el implacable jefe de la banca hasta los apostadores que buscan la gloria eterna.
+        </p>
+      </div>
+
+      <div class="champions-grid">
+        <article class="champion-card boss-highlight wow-frame">
+          <div class="champ-portrait-wrap">
+            <img src="../assets/crupier_skeleton_boss.png" alt="Don Putrefacto" class="champ-img" />
+            <span class="champ-role-tag">JEFE SUPREMO DE LA BANCA</span>
+          </div>
+          <div class="champ-body">
+            <h3>Don Putrefacto</h3>
+            <span class="champ-title">«El Crupier Eterno»</span>
+            <p>
+              Antiguo dueño del mayor casino de la superficie. Ni siquiera la muerte logró separarlo de su sabot de cartas. Reparte con precisión quirúrgica y se burla de cada jugador que se pasa de 21.
+            </p>
+            <div class="champ-quote">«La casa nunca muere… porque ya estamos todos muertos.»</div>
+          </div>
+        </article>
+
+        <article class="champion-card wow-frame">
+          <div class="champ-portrait-wrap">
+            <img src="../assets/boss_head_inicio.png" alt="Larry Cerebro Lento" class="champ-img" />
+            <span class="champ-role-tag">ESTRATEGA CONTABLE</span>
+          </div>
+          <div class="champ-body">
+            <h3>Larry «Cerebro Lento»</h3>
+            <span class="champ-title">Ex-Contador No-Muerto</span>
+            <p>
+              Antes del apocalipsis llevaba libros de contabilidad; ahora tarda diez segundos en sumar 12 + 9 con los dedos, pero nunca olvida cuándo doblar con un 11 duro.
+            </p>
+            <div class="champ-quote">«Si tengo 11 y el hueso pide… ¡doblo hasta la médula!»</div>
+          </div>
+        </article>
+
+        <article class="champion-card wow-frame">
+          <div class="champ-portrait-wrap">
+            <img src="../assets/boss_hand_money.png" alt="Roko Mandíbula Floja" class="champ-img" />
+            <span class="champ-role-tag">ALL-IN BERSERKER</span>
+          </div>
+          <div class="champ-body">
+            <h3>Roko «Mandíbula Floja»</h3>
+            <span class="champ-title">El Culpable del Apagón</span>
+            <p>
+              Se comió los cables de la máquina tragamonedas *Suerte &amp; Fruta* creyendo que eran lombrices luminosas. Solo entiende las fichas de $100 y $500.
+            </p>
+            <div class="champ-quote">«¡21 o al cajón de madera! ¡No vine a ahorrar!»</div>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN 5: DEMO JUGABLE EMBEBIDA + GALERÍA VISUAL -->
+  <section class="media-section" id="jugar-embebido">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">DEMOSTRACIÓN INTERACTIVA EN VIVO</span>
+        <h2 class="section-title">PRUEBA EL JUEGO AQUÍ MISMO</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Experimenta <strong>RIP &amp; Deal</strong> directamente en esta ventana o ábrelo a pantalla completa para escuchar el sintetizador de voz y conquistar el mapa.
+        </p>
+      </div>
+
+      <div class="live-demo-frame wow-frame">
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+
+        <div class="demo-toolbar">
+          <div class="demo-title-left">
+            <span class="pulse-dot"></span>
+            <span>CLIENTE EN VIVO · PHASER 3 (1376 × 768 WIDESCREEN)</span>
+          </div>
+          <div class="demo-actions-right">
+            <button class="btn-wow-small" id="btn-reload-iframe">↻ Reiniciar Instancia</button>
+            <a href="../index.html" class="btn-wow-small gold">⛶ Abrir Pantalla Completa</a>
+          </div>
+        </div>
+
+        <div class="iframe-aspect-box">
+          <iframe src="../index.html" id="game-iframe" title="RIP & Deal Blackjack 21 En Vivo" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <!-- GALERÍA DE PANTALLAS DEL JUEGO -->
+      <div class="gallery-block" id="galeria">
+        <h3 class="gallery-heading">GALERÍA DE INTERFACES Y ARTE OFICIAL</h3>
+        <div class="gallery-grid">
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_inicio.png">
+            <img src="../assets/screen_inicio.png" alt="Pantalla de Inicio RIP & Deal" />
+            <figcaption>Menú Principal e Iluminación Exacta de Contornos</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_mapa.png">
+            <img src="../assets/screen_mapa.png" alt="Mapa de los 5 Casinos" />
+            <figcaption>Mapa del Río Estigio y Desbloqueo Progresivo</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_mesa_base.png">
+            <img src="../assets/screen_mesa_base.png" alt="Mesa en Primera Persona" />
+            <figcaption>Mesa de Blackjack en Primera Persona</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_victoria_only.png">
+            <img src="../assets/screen_victoria_only.png" alt="Pantalla de Victoria" />
+            <figcaption>Victoria: ¡Crupier Desplumado ($0)!</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_derrota_only.png">
+            <img src="../assets/screen_derrota_only.png" alt="Pantalla de Derrota" />
+            <figcaption>Derrota: Sin un Solo Centavo</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="../assets/screen_desarrollo.png">
+            <img src="../assets/screen_desarrollo.png" alt="Zona en Desarrollo" />
+            <figcaption>Taller de Personalización Zombi</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL LIGHTBOX PARA CINEMÁTICA / IMÁGENES -->
+  <div class="wow-modal" id="wow-modal" aria-hidden="true">
+    <div class="wow-modal-backdrop" id="modal-close-bg"></div>
+    <div class="wow-modal-box wow-frame">
+      <button class="modal-close-btn" id="modal-close-btn">✕</button>
+      <img src="../assets/story_1.png" alt="Vista Ampliada" id="modal-img" />
+      <p class="modal-caption" id="modal-caption">Vista Oficial de RIP &amp; Deal</p>
+    </div>
+  </div>
+
+  <!-- FOOTER ESTILO BLIZZARD ENTERTAINMENT -->
+  <footer class="wow-footer">
+    <div class="footer-inner">
+      <img src="../assets/logo_rir_deal.png" alt="RIP & Deal" class="footer-logo" />
+      <div class="footer-links">
+        <a href="../index.html">Jugar Ahora</a>
+        <span>•</span>
+        <a href="../presentacion.html">Presentación de Diseño</a>
+        <span>•</span>
+        <a href="#historia">Historia</a>
+        <span>•</span>
+        <a href="#reinos">Los 5 Casinos</a>
+        <span>•</span>
+        <a href="https://github.com/Scorguss/maldonado-leonardo-jueg-gr3" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="footer-copy">
+        <strong>Escuela Politécnica Nacional (EPN)</strong> · Facultad de Ingeniería de Sistemas · Juegos Interactivos (ISWD823 - GR3)<br />
+        Desarrollado por <strong>Leonardo Maldonado</strong>. Estética web inspirada en el portal oficial de <em>World of Warcraft</em>.
+      </p>
+      <div class="footer-esrb">
+        <div class="esrb-box">
+          <span class="esrb-rating">T+</span>
+          <div class="esrb-text">
+            <strong>HUMOR NEGRO ZOMBI</strong>
+            <span>Apuestas Ficticias · Esqueletos Sarcásticos · Sin Dinero Real</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

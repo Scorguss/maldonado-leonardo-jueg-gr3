@@ -7,11 +7,13 @@
 
 ---
 
-## 🌐 Enlace a GitHub Pages (Juego en Vivo)
+## 🌐 Enlace a GitHub Pages (Juego en Vivo y Portal Web Oficial)
 
-Puedes jugar directamente en línea a través de GitHub Pages:
+Puedes jugar directamente en línea o explorar el portal promocional estilo *World of Warcraft* a través de GitHub Pages:
 
-👉 **[https://scorguss.github.io/maldonado-leonardo-jueg-gr3/](https://scorguss.github.io/maldonado-leonardo-jueg-gr3/)**
+- 🎮 **Juego en Vivo (Blackjack 21):** [https://scorguss.github.io/maldonado-leonardo-jueg-gr3/](https://scorguss.github.io/maldonado-leonardo-jueg-gr3/)
+- 🏰 **Portal Web Oficial (Estilo World of Warcraft):** [https://scorguss.github.io/maldonado-leonardo-jueg-gr3/web/](https://scorguss.github.io/maldonado-leonardo-jueg-gr3/web/)
+- 📊 **Presentación de Conceptos de Diseño:** [https://scorguss.github.io/maldonado-leonardo-jueg-gr3/presentacion.html](https://scorguss.github.io/maldonado-leonardo-jueg-gr3/presentacion.html)
 
 ---
 
