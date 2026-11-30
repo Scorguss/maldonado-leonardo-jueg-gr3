@@ -1,0 +1,51 @@
+name: "🤖 Fábrica Automática CI/CD — Deploy to Itch.io (Butler)"
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  publish-itchio:
+    name: "🚀 Empaquetar y Publicar Build HTML5 en Itch.io con Butler"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "1. Checkout del repositorio RIP & Deal"
+        uses: actions/checkout@v4
+
+      - name: "2. Preparar paquete HTML5 autocontenido para Itch.io (dist-itchio)"
+        run: |
+          mkdir -p dist-itchio/assets
+          cp juego/index.html dist-itchio/index.html
+          cp game.js dist-itchio/game.js
+          cp -r assets/* dist-itchio/assets/
+          sed -i "s|../assets/|assets/|g" dist-itchio/index.html
+          sed -i "s|../game.js|game.js|g" dist-itchio/index.html
+
+      - name: "3. Subir artefacto HTML5 listo para Itch.io en GitHub Actions"
+        uses: actions/upload-artifact@v4
+        with:
+          name: rip-and-deal-itchio-html5-bundle
+          path: dist-itchio/
+
+      - name: "4. Desplegar automáticamente a Itch.io vía Butler CLI"
+        if: ${{ env.BUTLER_CREDENTIALS != '' }}
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
+          CHANNEL: html5-main
+          ITCH_GAME: ${{ vars.ITCH_GAME || 'rip-and-deal-blackjack-21' }}
+          ITCH_USER: ${{ vars.ITCH_USER || 'scorguss' }}
+          PACKAGE: dist-itchio
+
+      - name: "5. Resumen de estado de Butler CI/CD"
+        env:
+          HAS_KEY: ${{ secrets.BUTLER_API_KEY != '' }}
+        run: |
+          echo "### 🧟‍♂️♠ RIP & Deal — Fábrica Automática CI/CD (Itch.io)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Paquete HTML5 generado:** \`dist-itchio/\` (con \`index.html\`, \`game.js\` y \`assets/\`)" >> $GITHUB_STEP_SUMMARY
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "- **Estado Butler:** ✅ Publicado automáticamente en Itch.io (\`html5-main\`)." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- **Estado Butler:** ⚠️ Paquete compilado y listo en Artifacts. Añade el secret \`BUTLER_API_KEY\` en Settings -> Secrets -> Actions para activar el push directo a Itch.io." >> $GITHUB_STEP_SUMMARY
+          fi

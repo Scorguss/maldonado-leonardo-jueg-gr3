@@ -1,385 +1,819 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RIP & Deal — Blackjack 21 Post-Mortem (ISWD823)</title>
-    <meta name="description" content="RIP & Deal: Blackjack 21 Post-Apocalíptico con estética y animaciones estilo Plants vs. Zombies 1.">
-
-    <!-- Fuentes Comic / Góticas / Arcade -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Creepster&family=Luckiest+Guy&family=Outfit:wght@500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
-    <!-- Motor Phaser (Configurado con pipeline WebGL2 / Phaser 4+) -->
-    <script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js"></script>
-
-    <style>
-        :root {
-            --bg-crypt: #04090c;
-            --bone-light: #d8e2dc;
-            --lime-pvz: #9ef01a;
-            --orange-pvz: #f97316;
-            --gold-primary: #d4af37;
-            --danger-red: #e63946;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 50% 40%, #0d2128 0%, #061014 60%, var(--bg-crypt) 100%);
-            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: #f8fafc;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Contenedor Único de Blackjack (16:9 - 1376x768) */
-        #game-container {
-            width: min(98vw, calc(96vh * (1376 / 768)));
-            max-width: 1440px;
-            aspect-ratio: 1376 / 768;
-            height: auto;
-            max-height: 96vh;
-            border-radius: 18px;
-            overflow: hidden;
-            position: relative;
-            background: #000000;
-            box-shadow:
-                0 20px 65px rgba(0, 0, 0, 0.95),
-                0 0 0 3px #1e3a3a,
-                0 0 0 6px rgba(158, 240, 26, 0.28),
-                0 0 35px rgba(158, 240, 26, 0.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #game-container canvas {
-            display: block;
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: contain;
-        }
-
-        /* Modal Satírico de Tienda de Fichas de Emergencia (Integrado con la estética RIR & Deal) */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(6px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 200;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .shop-modal-card {
-            width: 92%;
-            max-width: 660px;
-            background: linear-gradient(180deg, #112226 0%, #091216 100%);
-            border: 3px solid var(--lime-pvz);
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(158, 240, 26, 0.28);
-            border-radius: 20px;
-            padding: 24px 28px;
-            color: #e2e8f0;
-            position: relative;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 14px;
-            right: 18px;
-            background: none;
-            border: none;
-            color: #94a3b8;
-            font-size: 1.7rem;
-            cursor: pointer;
-            line-height: 1;
-        }
-
-        .modal-close:hover {
-            color: #ffffff;
-        }
-
-        .shop-header {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .shop-header h2 {
-            font-family: 'Luckiest Guy', cursive;
-            font-size: 1.75rem;
-            color: var(--lime-pvz);
-            letter-spacing: 1.5px;
-            text-shadow: 2px 2px 0 #000;
-        }
-
-        .shop-header p {
-            color: #cbd5e1;
-            font-size: 0.9rem;
-            margin-top: 6px;
-        }
-
-        .shop-balance-alert {
-            display: inline-block;
-            background: rgba(249, 115, 22, 0.2);
-            border: 1px solid var(--orange-pvz);
-            color: #fdba74;
-            padding: 4px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            margin-top: 8px;
-        }
-
-        .packages-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .package-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 2px solid rgba(255, 255, 255, 0.14);
-            border-radius: 14px;
-            padding: 16px 12px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .package-card:hover {
-            transform: translateY(-4px) scale(1.02);
-            border-color: var(--lime-pvz);
-            background: rgba(158, 240, 26, 0.1);
-        }
-
-        .package-card.featured {
-            border-color: var(--orange-pvz);
-            background: linear-gradient(180deg, rgba(249, 115, 22, 0.18) 0%, rgba(15, 23, 42, 0.6) 100%);
-        }
-
-        .package-icon { font-size: 2rem; margin-bottom: 4px; }
-        .package-title { font-size: 0.92rem; font-weight: 800; color: #fff; }
-        .package-chips { font-family: 'Luckiest Guy', cursive; font-size: 1.4rem; color: var(--lime-pvz); margin: 6px 0; }
-        .package-desc { font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; }
-        .package-price { font-size: 1.05rem; font-weight: 800; color: #fb923c; margin-bottom: 10px; }
-        .package-btn {
-            background: linear-gradient(135deg, #65a30d, #3f6212);
-            color: #fff;
-            border: 1px solid var(--lime-pvz);
-            padding: 7px 0;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 800;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .free-bailout-btn {
-            background: none;
-            border: none;
-            color: #a3e635;
-            font-size: 0.88rem;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-
-        .checkout-view { display: none; }
-        .checkout-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-        .checkout-back-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
-        .checkout-summary-badge { background: rgba(158, 240, 26, 0.18); border: 1px solid var(--lime-pvz); color: var(--lime-pvz); padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 800; }
-
-        .payment-form { display: flex; flex-direction: column; gap: 10px; }
-        .form-row { display: flex; gap: 10px; }
-        .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; text-align: left; }
-        .form-group label { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; }
-        .form-group input { background: rgba(10, 18, 24, 0.9); border: 1px solid rgba(158, 240, 26, 0.35); border-radius: 8px; padding: 8px 12px; color: #fff; outline: none; }
-        .joke-disclaimer-box { background: rgba(249, 115, 22, 0.14); border: 1px dashed var(--orange-pvz); border-radius: 10px; padding: 8px 12px; font-size: 0.75rem; color: #fed7aa; }
-        .checkout-actions { display: flex; gap: 10px; margin-top: 4px; }
-        .btn-autofill { background: rgba(249, 115, 22, 0.2); border: 1px solid var(--orange-pvz); color: #fdba74; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .btn-submit-payment { background: linear-gradient(135deg, #65a30d, #4d7c0f); border: 1px solid var(--lime-pvz); color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 800; cursor: pointer; flex: 1; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIP &amp; DEAL: El Trono del Blackjack 21 | Escaparate Oficial (ISWD823)</title>
+  <meta name="description" content="En un apocalipsis donde los zombies perdieron el gusto por pensar, el último apostador no-muerto debe usar cálculo mental rápido y probabilidad hasta 21 para desbancar a Don Putrefacto." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="web/styles.css" />
 </head>
-
 <body>
+  <!-- PARTÍCULAS DE BRASAS Y CENIZA FLOTANTE -->
+  <canvas id="ember-canvas"></canvas>
 
-    <!-- LIENZO ÚNICO DE JUEGO: RIP & DEAL (BLACKJACK 21 POST-MORTEM) -->
-    <main id="game-container"></main>
+  <!-- BARRA SUPERIOR ESTILO BATTLE.NET / BLIZZARD -->
+  <div class="bnet-topbar">
+    <div class="bnet-container">
+      <div class="bnet-left">
+        <span class="bnet-skull">💀</span>
+        <span class="bnet-brand">UNDEAD.NET · ESTUDIO INDIE EPN</span>
+        <span class="bnet-divider">|</span>
+        <a href="#inicio" class="bnet-link active">Escaparate</a>
+        <a href="#alma" class="bnet-link">El Alma (Misión 1)</a>
+        <a href="#legal" class="bnet-link">Legal &amp; Muro de Honor (Misión 2)</a>
+        <a href="#cicd" class="bnet-link">Hogar Indie &amp; CI/CD (Misiones 4 y 5)</a>
+        <a href="presentacion.html" class="bnet-link">Diapositivas</a>
+      </div>
+      <div class="bnet-right">
+        <span class="bnet-status"><span class="pulse-dot"></span> Reino: Cripta Estigia (CI/CD Activo)</span>
+        <a href="juego/index.html" class="bnet-account-btn">▶ Lanzar Canvas Phaser</a>
+      </div>
+    </div>
+  </div>
 
-    <!-- Modal de Tienda Post-Mortem de Fichas (Broma) -->
-    <div id="shop-modal" class="modal-overlay">
-        <div class="shop-modal-card">
-            <button id="shop-close-btn" class="modal-close">&times;</button>
-
-            <div id="shop-packages-view">
-                <div class="shop-header">
-                    <h2>💀 ¿TE QUEDASTE SIN FICHAS EN LA CRIPTA? 💀</h2>
-                    <p>Don Putrefacto no fía ni un hueso, ¡pero puedes recargar fichas para la revancha!</p>
-                    <div id="shop-balance-indicator" class="shop-balance-alert">Saldo actual: $0</div>
-                </div>
-
-                <div class="packages-grid">
-                    <div class="package-card" onclick="selectChipPackage(500, 'Bolsa de Huesos', '4.99')">
-                        <div class="package-icon">🦴</div>
-                        <div class="package-title">Bolsa de Huesos</div>
-                        <div class="package-chips">+500</div>
-                        <div class="package-desc">Para volver a sumar hasta 21 sin pensar.</div>
-                        <div class="package-price">$4.99 USD</div>
-                        <button class="package-btn">Elegir</button>
-                    </div>
-
-                    <div class="package-card featured" onclick="selectChipPackage(2500, 'Cofre Post-Mortem', '14.99')">
-                        <div class="package-icon">⚰️</div>
-                        <div class="package-title">Cofre Post-Mortem</div>
-                        <div class="package-chips">+2,500</div>
-                        <div class="package-desc">Suficientes fichas para destronar al Crupier.</div>
-                        <div class="package-price">$14.99 USD</div>
-                        <button class="package-btn">Elegir</button>
-                    </div>
-
-                    <div class="package-card" onclick="selectChipPackage(10000, 'Rey del Apocalipsis', '39.99')">
-                        <div class="package-icon">👑</div>
-                        <div class="package-title">Rey del Apocalipsis</div>
-                        <div class="package-chips">+10,000</div>
-                        <div class="package-desc">Banca digna de la Catedral del Gran Casino.</div>
-                        <div class="package-price">$39.99 USD</div>
-                        <button class="package-btn">Elegir</button>
-                    </div>
-                </div>
-
-                <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
-                    <button id="btn-beg-chips" class="free-bailout-btn">
-                        🧟‍♂️ Rogar limosna a Don Putrefacto (+ $200 fichas gratis de emergencia)
-                    </button>
-                </div>
-            </div>
-
-            <div id="shop-checkout-view" class="checkout-view">
-                <div class="checkout-header">
-                    <button id="btn-back-to-packages" class="checkout-back-btn">← Volver</button>
-                    <div id="checkout-summary-badge" class="checkout-summary-badge">+2,500 Fichas • $14.99 USD</div>
-                </div>
-
-                <form id="debit-payment-form" class="payment-form" onsubmit="handlePaymentSubmit(event)">
-                    <div class="form-group">
-                        <label>Tarjeta Post-Mortem (Simulación Cómica)</label>
-                        <input type="text" id="card-number-input" placeholder="4532 0000 0000 0021" maxlength="19" required autocomplete="off">
-                    </div>
-                    <div class="form-group">
-                        <label>Titular Zombi</label>
-                        <input type="text" id="card-name-input" placeholder="Ej. Larry Cerebro Lento" required autocomplete="off">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Expiración</label>
-                            <input type="text" id="card-exp-input" placeholder="12/99" maxlength="5" required autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label>CVV</label>
-                            <input type="text" id="card-cvv-input" placeholder="777" maxlength="4" required autocomplete="off">
-                        </div>
-                    </div>
-
-                    <div class="joke-disclaimer-box">
-                        ⚠️ <strong>[AVISO DE BROMA - ISWD823]:</strong> Formulario satírico. Usa el botón de abajo para rellenar una tarjeta zombi falsa al instante.
-                    </div>
-
-                    <div class="checkout-actions">
-                        <button type="button" class="btn-autofill" onclick="autofillFakeCard()">
-                            🎲 Autocompletar Tarjeta Zombi
-                        </button>
-                        <button type="submit" class="btn-submit-payment">
-                            💀 Recargar Fichas Gratis
-                        </button>
-                    </div>
-                </form>
-            </div>
+  <!-- NAVBAR PRINCIPAL FLOTANTE ESTILO WORLD OF WARCRAFT -->
+  <header class="wow-navbar" id="wow-navbar">
+    <div class="nav-inner">
+      <a href="#inicio" class="nav-logo-group">
+        <img src="assets/logo_rir_deal.png" alt="RIP & Deal Logo" class="nav-logo-img" />
+        <div class="nav-logo-text">
+          <span class="nav-logo-title">RIP &amp; DEAL</span>
+          <span class="nav-logo-sub">BLACKJACK 21 · POST-MORTEM</span>
         </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#alma" class="nav-item">El Alma</a>
+        <a href="#historia" class="nav-item">Crónicas</a>
+        <a href="#jugabilidad" class="nav-item">La Mesa</a>
+        <a href="#reinos" class="nav-item">Los 5 Casinos</a>
+        <a href="#legal" class="nav-item">Muro de Honor</a>
+        <a href="#cicd" class="nav-item">Itch.io &amp; CI/CD</a>
+      </nav>
+
+      <div class="nav-cta-group">
+        <a href="#jugar-embebido" class="btn-wow-secondary">Demo Embebida</a>
+        <a href="juego/index.html" class="btn-wow-primary">
+          <span class="btn-gem"></span>
+          <span>¡JUGAR AHORA!</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECCIÓN HERO ÉPICA ESTILO WORLD OF WARCRAFT (MISIÓN 3: ESCAPARATE DIGITAL) -->
+  <section class="hero-section" id="inicio">
+    <div class="hero-bg-parallax" id="hero-bg"></div>
+    <div class="hero-vignette"></div>
+
+    <div class="hero-content">
+      <div class="hero-expansion-badge">
+        <span class="ornament-wing left"></span>
+        <span class="badge-text">ESCAPARATE OFICIAL · EL ALMA, EL ESCAPARATE Y LA FÁBRICA AUTOMÁTICA</span>
+        <span class="ornament-wing right"></span>
+      </div>
+
+      <img src="assets/logo_rir_deal.png" alt="RIP & Deal" class="hero-main-logo" />
+
+      <h1 class="hero-headline">
+        EL MUNDO MURIÓ.<br />
+        <span class="gold-gradient-text">LA BANCA SIGUE ABIERTA.</span>
+      </h1>
+
+      <!-- EL "HOOK" / LOGLINE OFICIAL DESTACADO EN EL HERO -->
+      <div class="hero-logline-banner wow-frame">
+        <span class="logline-pill">EL «HOOK» (LOGLINE OFICIAL)</span>
+        <p class="hero-logline-quote">
+          «En un apocalipsis donde toda la humanidad se convirtió en zombi y perdió el gusto por pensar, el último apostador con una neurona funcional debe usar la probabilidad, el cálculo mental rápido y la gestión de riesgo para sumar 21 y dejar en bancarrota ($0) a los 5 Casinos del Inframundo dirigidos por el esqueleto mafioso <strong>Don Putrefacto</strong>.»
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <a href="juego/index.html" class="btn-wow-hero-gold">
+          <span class="btn-shine"></span>
+          🔥 ¡JUGAR AHORA EN PANTALLA COMPLETA! (CANVAS PHASER)
+        </a>
+        <a href="#alma" class="btn-wow-hero-dark">
+          <span class="play-icon">📜</span> EXPLORAR EL ALMA &amp; CI/CD
+        </a>
+      </div>
+
+      <!-- TARJETAS RÁPIDAS INFERIORES DEL HERO (ACCESO A LAS 5 MISIONES DEL TALLER) -->
+      <div class="hero-news-strip">
+        <a href="#alma" class="news-card">
+          <div class="news-thumb" style="background-image: url('assets/story_4.png')">
+            <span class="news-tag">MISIÓN 1</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date">EL ALMA DEL JUEGO</span>
+            <h3>El Hook y la Resonancia Ludonarrativa (Aritmética &amp; Riesgo)</h3>
+          </div>
+        </a>
+
+        <a href="#legal" class="news-card">
+          <div class="news-thumb" style="background-image: url('assets/screen_victoria_only.png')">
+            <span class="news-tag">MISIÓN 2</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date">MARCO LEGAL Y ÉTICO</span>
+            <h3>Clasificación Creativa ESRB «Z-21» y Muro de Honor</h3>
+          </div>
+        </a>
+
+        <a href="#cicd" class="news-card">
+          <div class="news-thumb" style="background-image: url('assets/screen_mapa.png')">
+            <span class="news-tag">MISIONES 4 Y 5</span>
+          </div>
+          <div class="news-info">
+            <span class="news-date">HOGAR INDIE + CI/CD</span>
+            <h3>Comunidad en Itch.io y Fábrica Automática con Butler</h3>
+          </div>
+        </a>
+      </div>
     </div>
 
-    <!-- Script Principal de RIP & Deal (Blackjack 21) -->
-    <script src="game.js"></script>
+    <div class="wow-section-divider bottom"></div>
+  </section>
 
-    <script>
-        const shopModal = document.getElementById('shop-modal');
-        const shopCloseBtn = document.getElementById('shop-close-btn');
-        const shopPackagesView = document.getElementById('shop-packages-view');
-        const shopCheckoutView = document.getElementById('shop-checkout-view');
-        const shopBalanceIndicator = document.getElementById('shop-balance-indicator');
-        const btnBackToPackages = document.getElementById('btn-back-to-packages');
-        const btnBegChips = document.getElementById('btn-beg-chips');
+  <!-- ========================================================================
+       🌟 MISIÓN 1: EL ALMA DEL JUEGO (NARRATIVA, PROPÓSITO Y RESONANCIA)
+       ======================================================================== -->
+  <section class="soul-section" id="alma">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">🌟 MISIÓN 1 · NARRATIVA Y PROPÓSITO EDUCATIVO</span>
+        <h2 class="section-title">EL ALMA DEL JUEGO</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          ¿Cómo hacemos que aprender probabilidad, aritmética mental bajo presión y alfabetización financiera sea adictivo y no un castigo escolar?
+        </p>
+      </div>
 
-        let selectedPackage = { amount: 2500, name: 'Cofre Post-Mortem', price: '14.99' };
+      <div class="soul-grid">
+        <!-- TARJETA 1: EL HOOK / LOGLINE CREATIVO -->
+        <article class="soul-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
 
-        shopCloseBtn.addEventListener('click', () => shopModal.classList.remove('active'));
-        shopModal.addEventListener('click', (e) => {
-            if (e.target === shopModal) shopModal.classList.remove('active');
-        });
+          <div class="soul-card-badge">01 · EL «HOOK» (LOGLINE CREATIVO)</div>
+          <h3 class="soul-card-title">Una Premisa Absurda con Reglas Matemáticas Reales</h3>
+          <blockquote class="soul-highlight-quote">
+            «En un mundo posapocalíptico donde los zombies abandonaron la caza de cerebros por el aburrimiento eterno, un apostador no-muerto armado únicamente con su última neurona viva debe dominar la aritmética modular hasta 21 y el valor esperado para vaciar las bóvedas de los 5 Casinos del Río Estigio antes de perder hasta los cartílagos.»
+          </blockquote>
+          <p class="soul-text">
+            En lugar de presentar ejercicios matemáticos abstractos, el jugador entra en un duelo psicológico contra <strong>Don Putrefacto</strong>, un crupier esquelético que comenta con humor negro cada acierto o error de cálculo.
+          </p>
+        </article>
 
-        btnBackToPackages.addEventListener('click', () => {
-            shopCheckoutView.style.display = 'none';
-            shopPackagesView.style.display = 'block';
-        });
+        <!-- TARJETA 2: LA RESONANCIA LUDONARRATIVA -->
+        <article class="soul-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
 
-        btnBegChips.addEventListener('click', () => {
-            if (window.blackjackGame) {
-                window.blackjackGame.creditChips(200, 'Limosna de Don Putrefacto');
-            }
-            shopModal.classList.remove('active');
-        });
+          <div class="soul-card-badge">02 · LA RESONANCIA LUDONARRATIVA</div>
+          <h3 class="soul-card-title">¿Por qué la Mecánica Principal Justifica el Aprendizaje?</h3>
+          <p class="soul-text">
+            En la narrativa del juego, <strong>los zombies detestan pensar de más</strong> (por eso clausuraron las máquinas tragamonedas de 24 luces y descartaron el ajedrez). Sin embargo, para derrotar a la banca de <strong>Don Putrefacto</strong> y reducir su capital a <code>$0</code> en cada uno de los 5 niveles, el jugador no puede apostar al azar:
+          </p>
+          <ul class="soul-list">
+            <li>
+              <strong>Aritmética Mental Ágil y Bifurcación Lógica (El As = 1 u 11):</strong> Cada carta repartida obliga al jugador a recalcular instantáneamente manos blandas (*soft hands*) y duras (*hard hands*) sin pasarse del límite estricto de 21.
+            </li>
+            <li>
+              <strong>Probabilidad Condicional y Estadística Aplicada:</strong> Dado que el Crupier está obligado por código a <em>pedir carta con 16 o menos y plantarse en 17</em>, el jugador aprende empíricamente cuándo su probabilidad de quiebra (*bust*) supera al riesgo de plantarse frente a la carta visible del crupier.
+            </li>
+            <li>
+              <strong>Gestión de Capital y Educación contra la Falacia del Apostador:</strong> Con fichas desde <strong>$5 hasta $500</strong> y una tienda satírica de emergencia, el juego enseña gestión de riesgo (*bankroll management*) y parodia los peligros de las microtransacciones y el endeudamiento impulsivo.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
 
-        window.showShopModal = function (currentBalance) {
-            shopBalanceIndicator.textContent = `Saldo en la cripta: $${currentBalance}`;
-            shopCheckoutView.style.display = 'none';
-            shopPackagesView.style.display = 'block';
-            shopModal.classList.add('active');
-        };
+  <!-- SECCIÓN CRÓNICAS DEL APOCALIPSIS (CARRUSEL ESTILO THE WITCHER / WOW LORE) -->
+  <section class="lore-section" id="historia">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CINEMÁTICA INTERACTIVA · 5 PANTALLAS</span>
+        <h2 class="section-title">LA HISTORIA DETRÁS DE LA BARAJA</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Explora los 5 capítulos ilustrados en el estilo artístico del juego que explican por qué el Blackjack 21 gobierna el posapocalipsis.
+        </p>
+      </div>
 
-        window.selectChipPackage = function (amount, name, price) {
-            selectedPackage = { amount, name, price };
-            document.getElementById('checkout-summary-badge').textContent = `+${amount.toLocaleString()} Fichas • $${price} USD`;
-            shopPackagesView.style.display = 'none';
-            shopCheckoutView.style.display = 'block';
-            autofillFakeCard();
-        };
+      <div class="lore-showcase">
+        <div class="lore-tabs" id="lore-tabs">
+          <button class="lore-tab active" data-chapter="0">
+            <span class="tab-roman">I</span>
+            <span class="tab-name">El Aburrimiento</span>
+          </button>
+          <button class="lore-tab" data-chapter="1">
+            <span class="tab-roman">II</span>
+            <span class="tab-name">Fiebre de Apuestas</span>
+          </button>
+          <button class="lore-tab" data-chapter="2">
+            <span class="tab-roman">III</span>
+            <span class="tab-name">Frutas Clausuradas</span>
+          </button>
+          <button class="lore-tab" data-chapter="3">
+            <span class="tab-roman">IV</span>
+            <span class="tab-name">El Rey es el 21</span>
+          </button>
+          <button class="lore-tab" data-chapter="4">
+            <span class="tab-roman">V</span>
+            <span class="tab-name">Don Putrefacto</span>
+          </button>
+        </div>
 
-        window.autofillFakeCard = function () {
-            document.getElementById('card-number-input').value = '4532 8921 7777 0021';
-            document.getElementById('card-name-input').value = 'DON PUTREFACTO VIP';
-            document.getElementById('card-exp-input').value = '12/99';
-            document.getElementById('card-cvv-input').value = '021';
-        };
+        <div class="lore-stage wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
 
-        window.handlePaymentSubmit = function (event) {
-            event.preventDefault();
-            shopModal.classList.remove('active');
-            if (window.blackjackGame) {
-                window.blackjackGame.creditChips(selectedPackage.amount, selectedPackage.name);
-            }
-        };
-    </script>
+          <div class="lore-image-wrapper">
+            <img src="assets/story_1.png" alt="Capítulo de Historia" id="lore-active-img" class="lore-img" />
+            <div class="lore-img-gradient"></div>
+          </div>
+
+          <div class="lore-narrative-panel">
+            <div class="lore-chapter-badge" id="lore-active-badge">CAPÍTULO I · CRÓNICA POST-MORTEM</div>
+            <h3 class="lore-chapter-title" id="lore-active-title">EL DÍA DESPUÉS DEL APOCALIPSIS</h3>
+            <blockquote class="lore-quote" id="lore-active-quote">
+              «Gruñíamos mirando al techo durante semanas… ya no quedaba ni un solo cerebro fresco que perseguir.»
+            </blockquote>
+            <p class="lore-body" id="lore-active-desc">
+              El apocalipsis pasó y convirtió a toda la humanidad en zombies. Pero nadie les advirtió la peor parte: sin humanos vivos para cazar, la eternidad se volvió insoportablemente aburrida.
+            </p>
+            <div class="lore-controls">
+              <button class="btn-wow-nav" id="lore-prev">◀ Capítulo Anterior</button>
+              <span class="lore-counter" id="lore-counter">1 / 5</span>
+              <button class="btn-wow-nav" id="lore-next">Siguiente Capítulo ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN JUGABILIDAD EN 1.ª PERSONA Y ARSENAL DE LA MESA -->
+  <section class="gameplay-section" id="jugabilidad">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CARACTERÍSTICAS PRINCIPALES DEL JUEGO</span>
+        <h2 class="section-title">LA MESA DE DON PUTREFACTO</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Escenario en primera persona dibujado y animado procedimentalmente por código en Phaser. Haz clic en los números sobre la mesa o en las fichas para inspeccionar cada detalle.
+        </p>
+      </div>
+
+      <div class="gameplay-interactive-grid">
+        <div class="table-preview-box wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <img src="assets/screen_mesa_base.png" alt="Mesa de Blackjack en Primera Persona" class="table-diagram-img" />
+
+          <button class="hotspot active" style="top: 34%; left: 48%;" data-feature="crupier" aria-label="Don Putrefacto">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">1</span>
+          </button>
+
+          <button class="hotspot" style="top: 76%; left: 14%;" data-feature="fichas" aria-label="Bandeja de Piedra $5 a $500">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">2</span>
+          </button>
+
+          <button class="hotspot" style="top: 58%; left: 70%;" data-feature="sabot" aria-label="Sabot y Reparto Articulado">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">3</span>
+          </button>
+
+          <button class="hotspot" style="top: 78%; left: 74%;" data-feature="grimorio" aria-label="Grimorio de Reglas">
+            <span class="hotspot-ring"></span>
+            <span class="hotspot-num">4</span>
+          </button>
+        </div>
+
+        <div class="feature-inspector-card wow-frame">
+          <div class="inspector-header">
+            <span class="inspector-tag" id="feat-tag">01 · JEFE DE MESA ARTICULADO</span>
+            <h3 class="inspector-title" id="feat-title">Don Putrefacto: Crupier Esquelético Vivo</h3>
+          </div>
+          <p class="inspector-desc" id="feat-desc">
+            Dibujado con cráneo anatómico de alta precisión, suturas craneales, costillas expuestas, abrigo con cuello de piel sintética en doble capa y sombrero con pluma carmesí. Su mandíbula se articula en tiempo real al ritmo de sus diálogos sarcásticos y voz sintetizada mientras sus manos esqueléticas reparten cada carta.
+          </p>
+
+          <div class="inspector-stats" id="feat-stats">
+            <div class="stat-pill">
+              <span class="stat-label">Regla de la Casa</span>
+              <span class="stat-val">Pide con 16 · Se planta en 17</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Pago Blackjack Natural</span>
+              <span class="stat-val">3 a 2 (1.5x instantáneo)</span>
+            </div>
+          </div>
+
+          <div class="chips-showcase-box">
+            <div class="chips-box-title">DENOMINACIONES DE LA BANDEJA DE PIEDRA ($5 — $500)</div>
+            <div class="chips-row">
+              <div class="chip-token chip-5" data-quote="«¿Cinco pesitos? ¡Hasta una rata zombi apuesta con más agallas!»">
+                <span class="chip-inner">$5</span>
+                <small>Lima</small>
+              </div>
+              <div class="chip-token chip-25" data-quote="«Veinticinco monedas... empieza a oler a cartílago quemado.»">
+                <span class="chip-inner">$25</span>
+                <small>Fuego</small>
+              </div>
+              <div class="chip-token chip-50" data-quote="«Cincuenta al paño. Mis falanges empiezan a tomar calor.»">
+                <span class="chip-inner">$50</span>
+                <small>Cripta</small>
+              </div>
+              <div class="chip-token chip-100" data-quote="«¡Cien del ala! Así apostaban los magnates antes de pudrirse.»">
+                <span class="chip-inner">$100</span>
+                <small>Real</small>
+              </div>
+              <div class="chip-token chip-500" data-quote="«¡Quinientos de golpe! ¡O me dejas en la calle o te quedas en los huesos!»">
+                <span class="chip-inner">$500</span>
+                <small>Sangre</small>
+              </div>
+            </div>
+            <p class="chip-dealer-reaction" id="chip-quote">
+              💬 <em>Haz clic en una ficha o punto de la mesa para escuchar a Don Putrefacto...</em>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN LOS 5 REINOS / CASINOS Y SUS TAPICES DE MESA -->
+  <section class="realms-section" id="reinos">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CAMPAÑA DE PROGRESIÓN · RÍO ESTIGIO</span>
+        <h2 class="section-title">LOS 5 CASINOS Y SUS TAPICES SAGRADOS</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Solo hay una forma de avanzar al siguiente casino: <strong>dejar la banca del Crupier en $0</strong>. Cada reino cuenta con un diseño de tapiz de mesa exclusivo.
+        </p>
+      </div>
+
+      <div class="realms-selector">
+        <button class="realm-btn active" data-realm="0">
+          <img src="assets/node_mapa_1.png" alt="Casino 1" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL I</span>
+            <span class="realm-name">El Ataúd Dorado</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="1">
+          <img src="assets/node_mapa_2.png" alt="Casino 2" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL II</span>
+            <span class="realm-name">La Ruleta Podrida</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="2">
+          <img src="assets/node_mapa_3.png" alt="Casino 3" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL III</span>
+            <span class="realm-name">Feria del Hoyo Negro</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="3">
+          <img src="assets/node_mapa_4.png" alt="Casino 4" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL IV</span>
+            <span class="realm-name">Búnker del Colmillo</span>
+          </div>
+        </button>
+
+        <button class="realm-btn" data-realm="4">
+          <img src="assets/node_mapa_5.png" alt="Casino 5" />
+          <div class="realm-btn-meta">
+            <span class="realm-tier">NIVEL V · FINAL</span>
+            <span class="realm-name">Trono del Rey Lich</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="realm-detail-card wow-frame" id="realm-detail-card">
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+
+        <div class="realm-visual-col">
+          <div class="tapestry-preview" id="realm-tapestry-box">
+            <div class="tapestry-wood-rim">
+              <div class="tapestry-felt" id="tapestry-felt">
+                <div class="tapestry-emblem" id="tapestry-emblem">⚰️</div>
+                <div class="tapestry-circle-label">CÍRCULO DE APUESTA</div>
+              </div>
+            </div>
+          </div>
+          <span class="tapestry-caption" id="realm-tapestry-name">Tapiz I: Verde Esmeralda de Cripta (Ondas del Río Tóxico)</span>
+        </div>
+
+        <div class="realm-info-col">
+          <div class="realm-badge-row">
+            <span class="realm-difficulty" id="realm-diff">DIFICULTAD: INICIADO</span>
+            <span class="realm-bankroll" id="realm-bank">BANCA DEL CRUPIER: $250</span>
+          </div>
+          <h3 class="realm-heading" id="realm-title">Casino I — El Ataúd Dorado</h3>
+          <p class="realm-lore" id="realm-desc">
+            Construido sobre un antiguo banco subterráneo inundado por el río de lodo verde. Aquí llegan los recién convertidos con sus primeras monedas oxidadas intentando desplumar a Don Putrefacto por primera vez.
+          </p>
+          <div class="realm-specs">
+            <div class="spec-item">
+              <span class="spec-key">Condición de Victoria</span>
+              <span class="spec-val" id="realm-win">Reducir los $250 del Crupier a $0</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-key">Diseño de Paño</span>
+              <span class="spec-val" id="realm-felt-spec">Fieltro Esmeralda #3B8C75 con ribete tóxico #B8E866</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-key">Desbloquea</span>
+              <span class="spec-val" id="realm-unlock">Acceso en barca a Casino II: La Ruleta Podrida</span>
+            </div>
+          </div>
+          <a href="juego/index.html" class="btn-wow-primary">Desafiar esta Mesa en Phaser</a>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- ========================================================================
+       ⚖️ MISIÓN 2: LAS REGLAS DEL MUNDO REAL (LEGAL, ÉTICO Y MURO DE HONOR)
+       ======================================================================== -->
+  <section class="legal-section" id="legal">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">⚖️ MISIÓN 2 · MARCO LEGAL, ÉTICO Y ATRIBUCIÓN</span>
+        <h2 class="section-title">CLASIFICACIÓN CREATIVA Y MURO DE HONOR</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Reconocimiento ético sobre apuestas simuladas sin dinero real, clasificación humorística ESRB/PEGI y atribución transparente de herramientas y licencias.
+        </p>
+      </div>
+
+      <div class="legal-grid">
+        <!-- CLASIFICACIÓN CREATIVA ESRB / PEGI -->
+        <div class="rating-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <div class="rating-seal-box">
+            <div class="esrb-giant-badge">
+              <span class="esrb-top">ESRB / PEGI POST-MORTEM</span>
+              <span class="esrb-code">Z-21</span>
+              <span class="esrb-bottom">ZOMBIES &amp; MORTALES</span>
+            </div>
+            <div class="rating-details">
+              <span class="soul-card-badge">CLASIFICACIÓN OFICIAL CREATIVA</span>
+              <h3>Clasificación Z-21: «Apto para Humanos con Pulso y Muertos Vivientes con al menos 1 Neurona»</h3>
+              <ul class="rating-descriptors">
+                <li>🦴 <strong>Humor Negro Esquelético:</strong> Comentarios sarcásticos de un crupier que perdió la piel hace tres décadas.</li>
+                <li>🃏 <strong>Apuestas Simulada 100% Ficticias (Ética Anti-Ludopatía):</strong> Ninguna ficha tiene valor monetario real. La tienda de emergencia es una parodia educativa explícita que regala fichas sin cobrar un solo centavo.</li>
+                <li>🧠 <strong>Esfuerzo Cognitivo Moderado:</strong> Contiene sumas rápidas hasta 21 capaces de provocar humo en cerebros zombis oxidados.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- EL MURO DE HONOR (CRÉDITOS Y LICENCIAS) -->
+        <div class="honor-wall-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <span class="soul-card-badge">🏛️ EL «MURO DE HONOR» · LICENCIAS Y CRÉDITOS ABIERTOS</span>
+          <h3 class="soul-card-title">Tributo a los Creadores, Motores y Licencias Libres</h3>
+          <div class="honor-table">
+            <div class="honor-row">
+              <span class="honor-asset">🎨 Dirección de Arte, UI &amp; Escenario Procedural</span>
+              <span class="honor-author"><strong>Leonardo Maldonado (EPN - GR3)</strong> · Arte conceptual original (<em>INICIO LOGIN JUEGO.pdf</em>) + Dibujo procedural en Canvas 2D (`AssetFactory`).</span>
+              <span class="honor-license">CC BY-NC-SA 4.0</span>
+            </div>
+            <div class="honor-row">
+              <span class="honor-asset">🔊 Efectos de Sonido y Voz del Crupier</span>
+              <span class="honor-author"><strong>Sintetizador Propio en Tiempo Real (`SoundEngine`)</strong> · Generado matemáticamente con osciladores y filtros mediante estándar <em>W3C Web Audio API</em> (0 archivos MP3 externos).</span>
+              <span class="honor-license">CC0 1.0 (Dominio Público)</span>
+            </div>
+            <div class="honor-row">
+              <span class="honor-asset">⚙️ Motor de Juego HTML5 / WebGL</span>
+              <span class="honor-author"><strong>Phaser 3.87.0 (Photonstorm / Richard Davey)</strong> · Framework de código abierto para juegos en navegador.</span>
+              <span class="honor-license">Licencia MIT</span>
+            </div>
+            <div class="honor-row">
+              <span class="honor-asset">🔤 Tipografías Góticas y de Interfaz</span>
+              <span class="honor-author"><strong>Google Fonts</strong> · Familias <em>Cinzel Decorative</em>, <em>Cinzel</em>, <em>Luckiest Guy</em>, <em>Outfit</em> y <em>Share Tech Mono</em>.</span>
+              <span class="honor-license">SIL Open Font License 1.1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- ========================================================================
+       🚀 MISIÓN 4 Y 🤖 MISIÓN LEGENDARIA: HOGAR INDIE (ITCH.IO) + CI/CD (BUTLER)
+       ======================================================================== -->
+  <section class="cicd-section" id="cicd">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">🚀 MISIÓN 4 &amp; 🤖 MISIÓN LEGENDARIA · DEVOPS DE VIDEOJUEGOS</span>
+        <h2 class="section-title">HOGAR INDIE EN ITCH.IO Y FÁBRICA AUTOMÁTICA (CI/CD)</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          Cada vez que hacemos <code>git push origin main</code>, nuestra tubería de GitHub Actions despliega simultáneamente el Escaparate en <strong>GitHub Pages</strong> y empaqueta el juego HTML5 hacia <strong>Itch.io</strong> usando <strong>Butler CLI</strong>.
+        </p>
+      </div>
+
+      <!-- DIAGRAMA DE ARQUITECTURA CI/CD -->
+      <div class="pipeline-steps-grid">
+        <div class="pipeline-step wow-frame">
+          <span class="step-num">PASO 1</span>
+          <h4>Commit &amp; Push a <code>main</code></h4>
+          <p>El desarrollador actualiza <code>game.js</code> o la carpeta <code>juego/</code> y sube los cambios al repositorio de GitHub.</p>
+        </div>
+        <div class="pipeline-step wow-frame">
+          <span class="step-num">PASO 2</span>
+          <h4>GitHub Actions Runner</h4>
+          <p>Se disparan automáticamente dos workflows: <code>deploy-pages.yml</code> y <code>deploy-itchio.yml</code> en Ubuntu.</p>
+        </div>
+        <div class="pipeline-step wow-frame">
+          <span class="step-num">PASO 3</span>
+          <h4>Empaquetado HTML5 + Butler</h4>
+          <p>La acción <code>josephbmanley/butler-publish-itchio-action</code> autentica con <code>BUTLER_API_KEY</code> y sube el canal <code>html5-cripta</code>.</p>
+        </div>
+        <div class="pipeline-step wow-frame">
+          <span class="step-num">PASO 4</span>
+          <h4>Publicación Mundial en 2 Min</h4>
+          <p>Tanto GitHub Pages como la página indie de <strong>Itch.io</strong> quedan actualizados sin subir ni un ZIP a mano.</p>
+        </div>
+      </div>
+
+      <div class="cicd-grid">
+        <!-- COLUMNA IZQUIERDA: HOGAR INDIE EN ITCH.IO (MISIÓN 4) -->
+        <div class="indie-home-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <span class="soul-card-badge">🚀 MISIÓN 4 · NUESTRO HOGAR INDIE ELEGIDO</span>
+          <h3 class="soul-card-title">Estudio Indie en Itch.io: <em>Scorguss Undead Studio</em></h3>
+          <p class="soul-text">
+            Elegimos <strong>Itch.io</strong> como el hogar oficial de la comunidad de <strong>RIP &amp; Deal</strong> por su soporte nativo para motores WebGL/Phaser en contenedor HTML5 embebido, su sistema de canales de distribución mediante <strong>Butler CLI</strong> y su ecosistema de jugadores de juegos indie estratégicos.
+          </p>
+
+          <div class="itch-meta-box">
+            <div class="itch-meta-row">
+              <span>Plataforma Indie:</span>
+              <strong>Itch.io (HTML5 WebGL Embed · 1376 × 768)</strong>
+            </div>
+            <div class="itch-meta-row">
+              <span>Usuario / Estudio:</span>
+              <strong><code>scorguss</code> (Leonardo Maldonado · EPN GR3)</strong>
+            </div>
+            <div class="itch-meta-row">
+              <span>Slug del Proyecto:</span>
+              <strong><code>rip-and-deal-blackjack-21</code></strong>
+            </div>
+            <div class="itch-meta-row">
+              <span>Canal de Butler:</span>
+              <strong><code>html5-main</code> (Auto-actualizable)</strong>
+            </div>
+          </div>
+
+          <div class="indie-links-row">
+            <a href="https://scorguss.itch.io/rip-and-deal-blackjack-21" target="_blank" rel="noopener" class="btn-wow-primary">
+              🎮 Visitar Página en Itch.io
+            </a>
+            <a href=".github/workflows/deploy-itchio.yml" target="_blank" class="btn-wow-secondary">
+              📄 Ver Archivo YAML Crudo
+            </a>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: VISOR DEL ARCHIVO YAML DE CI/CD (MISIÓN LEGENDARIA) -->
+        <div class="yaml-showcase-card wow-frame">
+          <div class="frame-corner tl"></div>
+          <div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div>
+          <div class="frame-corner br"></div>
+
+          <div class="yaml-header">
+            <span class="yaml-title">🤖 <code>.github/workflows/deploy-itchio.yml</code> (Mención de Honor CI/CD)</span>
+            <button class="btn-wow-small" id="btn-copy-yaml">📋 Copiar YAML</button>
+          </div>
+          <pre class="yaml-code-block" id="yaml-code-content"><code>name: "🤖 Fábrica Automática CI/CD — Deploy to Itch.io &amp; GitHub Pages"
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  publish-itchio:
+    name: "🚀 Publicar Build HTML5 en Itch.io con Butler"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "1. Checkout del repositorio RIP &amp; Deal"
+        uses: actions/checkout@v4
+
+      - name: "2. Preparar paquete HTML5 autocontenido (dist-itchio)"
+        run: |
+          mkdir -p dist-itchio/assets
+          cp juego/index.html dist-itchio/index.html
+          cp game.js dist-itchio/game.js
+          cp -r assets/* dist-itchio/assets/
+          sed -i "s|../assets/|assets/|g" dist-itchio/index.html
+          sed -i "s|../game.js|game.js|g" dist-itchio/index.html
+
+      - name: "3. Desplegar automáticamente a Itch.io vía Butler CLI"
+        if: ${{ env.BUTLER_CREDENTIALS != '' }}
+        uses: josephbmanley/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
+          CHANNEL: html5-main
+          ITCH_GAME: ${{ vars.ITCH_GAME || 'rip-and-deal-blackjack-21' }}
+          ITCH_USER: ${{ vars.ITCH_USER || 'scorguss' }}
+          PACKAGE: dist-itchio</code></pre>
+        </div>
+      </div>
+    </div>
+    <div class="wow-section-divider bottom"></div>
+  </section>
+
+  <!-- SECCIÓN DEMO JUGABLE EMBEBIDA + GALERÍA VISUAL -->
+  <section class="media-section" id="jugar-embebido">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-eyebrow">CANVAS DE PHASER EN VIVO</span>
+        <h2 class="section-title">JUEGA DIRECTAMENTE O EN PANTALLA COMPLETA</h2>
+        <div class="title-ornament">
+          <span class="line"></span>
+          <span class="diamond">◆</span>
+          <span class="line"></span>
+        </div>
+        <p class="section-subtitle">
+          El botón principal de <strong>¡JUGAR AHORA!</strong> te lleva directo a la subcarpeta dedicada <a href="juego/index.html" style="color: var(--gold-bright);"><code>juego/index.html</code></a>, o puedes probar una partida rápida aquí mismo.
+        </p>
+      </div>
+
+      <div class="live-demo-frame wow-frame">
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+
+        <div class="demo-toolbar">
+          <div class="demo-title-left">
+            <span class="pulse-dot"></span>
+            <span>INSTANCIA EMBEBIDA · SUBCARPETA <code>juego/index.html</code> (1376 × 768)</span>
+          </div>
+          <div class="demo-actions-right">
+            <button class="btn-wow-small" id="btn-reload-iframe">↻ Reiniciar Mesa</button>
+            <a href="juego/index.html" class="btn-wow-small gold">⛶ Abrir Subcarpeta del Canvas (Pantalla Completa)</a>
+          </div>
+        </div>
+
+        <div class="iframe-aspect-box">
+          <iframe src="juego/index.html" id="game-iframe" title="RIP & Deal Blackjack 21 En Vivo" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <!-- GALERÍA DE PANTALLAS DEL JUEGO -->
+      <div class="gallery-block" id="galeria">
+        <h3 class="gallery-heading">GALERÍA DE INTERFACES Y ARTE OFICIAL</h3>
+        <div class="gallery-grid">
+          <figure class="gallery-item wow-frame" data-full="assets/screen_inicio.png">
+            <img src="assets/screen_inicio.png" alt="Pantalla de Inicio RIP & Deal" />
+            <figcaption>Menú Principal e Iluminación Exacta de Contornos</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="assets/screen_mapa.png">
+            <img src="assets/screen_mapa.png" alt="Mapa de los 5 Casinos" />
+            <figcaption>Mapa del Río Estigio y Desbloqueo Progresivo</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="assets/screen_mesa_base.png">
+            <img src="assets/screen_mesa_base.png" alt="Mesa en Primera Persona" />
+            <figcaption>Mesa de Blackjack en Primera Persona</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="assets/screen_victoria_only.png">
+            <img src="assets/screen_victoria_only.png" alt="Pantalla de Victoria" />
+            <figcaption>Victoria: ¡Crupier Desplumado ($0)!</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="assets/screen_derrota_only.png">
+            <img src="assets/screen_derrota_only.png" alt="Pantalla de Derrota" />
+            <figcaption>Derrota: Sin un Solo Centavo</figcaption>
+          </figure>
+          <figure class="gallery-item wow-frame" data-full="assets/screen_desarrollo.png">
+            <img src="assets/screen_desarrollo.png" alt="Zona en Desarrollo" />
+            <figcaption>Taller de Personalización Zombi</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL LIGHTBOX PARA CINEMÁTICA / IMÁGENES -->
+  <div class="wow-modal" id="wow-modal" aria-hidden="true">
+    <div class="wow-modal-backdrop" id="modal-close-bg"></div>
+    <div class="wow-modal-box wow-frame">
+      <button class="modal-close-btn" id="modal-close-btn">✕</button>
+      <img src="assets/story_1.png" alt="Vista Ampliada" id="modal-img" />
+      <p class="modal-caption" id="modal-caption">Vista Oficial de RIP &amp; Deal</p>
+    </div>
+  </div>
+
+  <!-- FOOTER ESTILO BLIZZARD ENTERTAINMENT -->
+  <footer class="wow-footer">
+    <div class="footer-inner">
+      <img src="assets/logo_rir_deal.png" alt="RIP & Deal" class="footer-logo" />
+      <div class="footer-links">
+        <a href="juego/index.html">Jugar Ahora (Subcarpeta Phaser)</a>
+        <span>•</span>
+        <a href="presentacion.html">Presentación de Diseño</a>
+        <span>•</span>
+        <a href="#alma">El Alma (Misión 1)</a>
+        <span>•</span>
+        <a href="#legal">Muro de Honor (Misión 2)</a>
+        <span>•</span>
+        <a href="#cicd">CI/CD Itch.io (Misiones 4 y 5)</a>
+        <span>•</span>
+        <a href="https://github.com/Scorguss/maldonado-leonardo-jueg-gr3" target="_blank" rel="noopener">Repositorio GitHub</a>
+      </div>
+      <p class="footer-copy">
+        <strong>Escuela Politécnica Nacional (EPN)</strong> · Facultad de Ingeniería de Sistemas · Juegos Interactivos (ISWD823 - GR3)<br />
+        Taller: <em>«El Alma, el Escaparate y la Fábrica Automática»</em> · Desarrollado por <strong>Leonardo Maldonado</strong>.
+      </p>
+      <div class="footer-esrb">
+        <div class="esrb-box">
+          <span class="esrb-rating">Z-21</span>
+          <div class="esrb-text">
+            <strong>CLASIFICACIÓN CREATIVA POST-MORTEM</strong>
+            <span>Humor Negro Zombi · Probabilidad y Cálculo Mental · Apuestas Ficticias Sin Dinero Real</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.RIP_WEB_ASSET_PREFIX = 'assets/';
+  </script>
+  <script src="web/script.js"></script>
 </body>
-
 </html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIP & Deal — Blackjack 21 Post-Mortem (ISWD823)</title>
+    <meta name="description" content="RIP & Deal: Blackjack 21 Post-Apocalíptico con estética y animaciones estilo Plants vs. Zombies 1.">
+
+    <!-- Fuentes Comic / Góticas / Arcade -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Creepster&family=Luckiest+Guy&family=Outfit:wght@500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <!-- Motor Phaser (Configurado con pipeline WebGL2 / Phaser 4+) -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-crypt: #04090c;
+            --bone-light: #d8e2dc;
+            --lime-pvz: #9ef01a;
+            --orange-pvz: #f97316;
+            --gold-primary: #d4af37;
+            --danger-red: #e63946;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 40%, #0d2128 0%, #061014 60%, var(--bg-crypt) 100%);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #f8fafc;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Barra flotante superior para volver al Escaparate / Landing Page */
+        .back-portal-pill {
+            position: fixed;
+            top: 10px;
+            left: 14px;
+            z-index: 150;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(10, 15, 22, 0.88);
+            border: 1px solid #d4af37;
+            border-radius: 6px;
+            color: #ffe79b;
+            font-family: 'Cinzel', serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+            transition: all 0.2s;
+        }
+
+        .back-portal-pill:hover {
+            background: rgba(212, 175, 55, 0.22);
+            border-color: #fff3c4;
+            color: #ffffff;
+        }
+
+        /* Contenedor Único de Blackjack (16:9 - 1376x768) */
+        #game-container {
+            width: min(98vw, calc(96vh * (1376 / 768)));
+            max-width: 1440px;
+            aspect-ratio: 1376 / 768;
+            height: auto;
+            max-height: 96vh;
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+            background: #000000;
+            box-shadow:
+                0 20px 65px rgba(0, 0, 0, 0.95),
+                0 0 0 3px #1e3a3a,
+                0 0 0 6px rgba(158, 240, 26, 0.28),
+                0 0 35px rgba(158, 240, 26, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+        }
+
+        /* Modal Satírico de Tienda de Fichas de Emergencia */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .shop-modal-card {
+            width: 92%;
+            max-width: 660px;
+            background: linear-gradient(180deg, #112226 0%, #091216 100%);
+            border: 3px solid var(--lime-pvz);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(158, 240, 26, 0.28);
+            border-radius: 20px;
+            padding: 24px 28px;
+            color: #e2e8f0;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.7rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .shop-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .shop-header h2 {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 1.75rem;
+            color: var(--lime-pvz);
+            letter-spacing: 1.5px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .shop-header p {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+
+        .shop-balance-alert {
+            display: inline-block;
+            background: rgba(249, 115, 22, 0.2);
+            border: 1px solid var(--orange-pvz);
+            color: #fdba74;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .package-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .package-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: var(--lime-pvz);
+            background: rgba(158, 240, 26, 0.1);
+        }
+
+        .package-card.featured {
+            border-color: var(--orange-pvz);
+            background: linear-gradient(180deg, rgba(249, 115, 22, 0.18) 0%, rgba(15, 23, 42, 0.6) 100%);
+        }
+
+        .package-icon { font-size: 2rem; margin-bottom: 4px; }
+        .package-title { font-size: 0.92rem; font-weight: 800; color: #fff; }
+        .package-chips { font-family: 'Luckiest Guy', cursive; font-size: 1.4rem; color: var(--lime-pvz); margin: 6px 0; }
+        .package-desc { font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; }
+        .package-price { font-size: 1.05rem; font-weight: 800; color: #fb923c; margin-bottom: 10px; }
+        .package-btn {
+            background: linear-gradient(135deg, #65a30d, #3f6212);
+            color: #fff;
+            border: 1px solid var(--lime-pvz);
+            padding: 7px 0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .free-bailout-btn {
+            background: none;
+            border: none;
+            color: #a3e635;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .checkout-view { display: none; }
+        .checkout-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .checkout-back-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+        .checkout-summary-badge { background: rgba(158, 240, 26, 0.18); border: 1px solid var(--lime-pvz); color: var(--lime-pvz); padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 800; }
+
+        .payment-form { display: flex; flex-direction: column; gap: 10px; }
+        .form-row { display: flex; gap: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; text-align: left; }
+        .form-group label { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; }
+        .form-group input { background: rgba(10, 18, 24, 0.9); border: 1px solid rgba(158, 240, 26, 0.35); border-radius: 8px; padding: 8px 12px; color: #fff; outline: none; }
+        .joke-disclaimer-box { background: rgba(249, 115, 22, 0.14); border: 1px dashed var(--orange-pvz); border-radius: 10px; padding: 8px 12px; font-size: 0.75rem; color: #fed7aa; }
+        .checkout-actions { display: flex; gap: 10px; margin-top: 4px; }
+        .btn-autofill { background: rgba(249, 115, 22, 0.2); border: 1px solid var(--orange-pvz); color: #fdba74; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-submit-payment { background: linear-gradient(135deg, #65a30d, #4d7c0f); border: 1px solid var(--lime-pvz); color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 800; cursor: pointer; flex: 1; }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-portal-pill" id="back-portal-btn">⬅ Volver al Escaparate Oficial</a>
+
+    <!-- LIENZO ÚNICO DE JUEGO: RIP & DEAL (BLACKJACK 21 POST-MORTEM) -->
+    <main id="game-container"></main>
+
+    <!-- Modal de Tienda Post-Mortem de Fichas (Broma) -->
+    <div id="shop-modal" class="modal-overlay">
+        <div class="shop-modal-card">
+            <button id="shop-close-btn" class="modal-close">&times;</button>
+
+            <div id="shop-packages-view">
+                <div class="shop-header">
+                    <h2>💀 ¿TE QUEDASTE SIN FICHAS EN LA CRIPTA? 💀</h2>
+                    <p>Don Putrefacto no fía ni un hueso, ¡pero puedes recargar fichas para la revancha!</p>
+                    <div id="shop-balance-indicator" class="shop-balance-alert">Saldo actual: $0</div>
+                </div>
+
+                <div class="packages-grid">
+                    <div class="package-card" onclick="selectChipPackage(500, 'Bolsa de Huesos', '4.99')">
+                        <div class="package-icon">🦴</div>
+                        <div class="package-title">Bolsa de Huesos</div>
+                        <div class="package-chips">+500</div>
+                        <div class="package-desc">Para volver a sumar hasta 21 sin pensar.</div>
+                        <div class="package-price">$4.99 USD</div>
+                        <button class="package-btn">Elegir</button>
+                    </div>
+
+                    <div class="package-card featured" onclick="selectChipPackage(2500, 'Cofre Post-Mortem', '14.99')">
+                        <div class="package-icon">⚰️</div>
+                        <div class="package-title">Cofre Post-Mortem</div>
+                        <div class="package-chips">+2,500</div>
+                        <div class="package-desc">Suficientes fichas para destronar al Crupier.</div>
+                        <div class="package-price">$14.99 USD</div>
+                        <button class="package-btn">Elegir</button>
+                    </div>
+
+                    <div class="package-card" onclick="selectChipPackage(10000, 'Rey del Apocalipsis', '39.99')">
+                        <div class="package-icon">👑</div>
+                        <div class="package-title">Rey del Apocalipsis</div>
+                        <div class="package-chips">+10,000</div>
+                        <div class="package-desc">Banca digna de la Catedral del Gran Casino.</div>
+                        <div class="package-price">$39.99 USD</div>
+                        <button class="package-btn">Elegir</button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                    <button id="btn-beg-chips" class="free-bailout-btn">
+                        🧟‍♂️ Rogar limosna a Don Putrefacto (+ $200 fichas gratis de emergencia)
+                    </button>
+                </div>
+            </div>
+
+            <div id="shop-checkout-view" class="checkout-view">
+                <div class="checkout-header">
+                    <button id="btn-back-to-packages" class="checkout-back-btn">← Volver</button>
+                    <div id="checkout-summary-badge" class="checkout-summary-badge">+2,500 Fichas • $14.99 USD</div>
+                </div>
+
+                <form id="debit-payment-form" class="payment-form" onsubmit="handlePaymentSubmit(event)">
+                    <div class="form-group">
+                        <label>Tarjeta Post-Mortem (Simulación Cómica)</label>
+                        <input type="text" id="card-number-input" placeholder="4532 0000 0000 0021" maxlength="19" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Titular Zombi</label>
+                        <input type="text" id="card-name-input" placeholder="Ej. Larry Cerebro Lento" required autocomplete="off">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiración</label>
+                            <input type="text" id="card-exp-input" placeholder="12/99" maxlength="5" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" id="card-cvv-input" placeholder="777" maxlength="4" required autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="joke-disclaimer-box">
+                        ⚠️ <strong>[AVISO DE BROMA - ISWD823]:</strong> Formulario satírico. Usa el botón de abajo para rellenar una tarjeta zombi falsa al instante.
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button type="button" class="btn-autofill" onclick="autofillFakeCard()">
+                            🎲 Autocompletar Tarjeta Zombi
+                        </button>
+                        <button type="submit" class="btn-submit-payment">
+                            💀 Recargar Fichas Gratis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configura la ruta base de recursos para la subcarpeta juego/
+        window.RIP_ASSET_BASE = '../assets/';
+        // Oculta el botón de volver si está embebido dentro de un iframe
+        if (window.self !== window.top) {
+            const backBtn = document.getElementById('back-portal-btn');
+            if (backBtn) backBtn.style.display = 'none';
+        }
+    </script>
+
+    <!-- Script Principal de RIP & Deal (Blackjack 21) -->
+    <script src="../game.js"></script>
+
+    <script>
+        const shopModal = document.getElementById('shop-modal');
+        const shopCloseBtn = document.getElementById('shop-close-btn');
+        const shopPackagesView = document.getElementById('shop-packages-view');
+        const shopCheckoutView = document.getElementById('shop-checkout-view');
+        const shopBalanceIndicator = document.getElementById('shop-balance-indicator');
+        const btnBackToPackages = document.getElementById('btn-back-to-packages');
+        const btnBegChips = document.getElementById('btn-beg-chips');
+
+        let selectedPackage = { amount: 2500, name: 'Cofre Post-Mortem', price: '14.99' };
+
+        shopCloseBtn.addEventListener('click', () => shopModal.classList.remove('active'));
+        shopModal.addEventListener('click', (e) => {
+            if (e.target === shopModal) shopModal.classList.remove('active');
+        });
+
+        btnBackToPackages.addEventListener('click', () => {
+            shopCheckoutView.style.display = 'none';
+            shopPackagesView.style.display = 'block';
+        });
+
+        btnBegChips.addEventListener('click', () => {
+            if (window.blackjackGame) {
+                window.blackjackGame.creditChips(200, 'Limosna de Don Putrefacto');
+            }
+            shopModal.classList.remove('active');
+        });
+
+        window.showShopModal = function (currentBalance) {
+            shopBalanceIndicator.textContent = `Saldo en la cripta: $${currentBalance}`;
+            shopCheckoutView.style.display = 'none';
+            shopPackagesView.style.display = 'block';
+            shopModal.classList.add('active');
+        };
+
+        window.selectChipPackage = function (amount, name, price) {
+            selectedPackage = { amount, name, price };
+            document.getElementById('checkout-summary-badge').textContent = `+${amount.toLocaleString()} Fichas • $${price} USD`;
+            shopPackagesView.style.display = 'none';
+            shopCheckoutView.style.display = 'block';
+            autofillFakeCard();
+        };
+
+        window.autofillFakeCard = function () {
+            document.getElementById('card-number-input').value = '4532 8921 7777 0021';
+            document.getElementById('card-name-input').value = 'DON PUTREFACTO VIP';
+            document.getElementById('card-exp-input').value = '12/99';
+            document.getElementById('card-cvv-input').value = '021';
+        };
+
+        window.handlePaymentSubmit = function (event) {
+            event.preventDefault();
+            shopModal.classList.remove('active');
+            if (window.blackjackGame) {
+                window.blackjackGame.creditChips(selectedPackage.amount, selectedPackage.name);
+            }
+        };
+    </script>
+</body>
+
+</html>

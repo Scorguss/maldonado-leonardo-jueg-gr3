@@ -2045,21 +2045,22 @@ class BootLoadingScene extends Phaser.Scene {
     }
 
     preload() {
+        const assetBase = window.RIP_ASSET_BASE || 'assets/';
         const assets = [
-            ['screen_inicio', 'assets/screen_inicio.png'],
-            ['screen_cargando', 'assets/screen_cargando.png'],
-            ['screen_pausa', 'assets/screen_pausa.png'],
-            ['screen_opciones', 'assets/screen_opciones.png'],
-            ['screen_mapa', 'assets/screen_mapa.png'],
-            ['screen_victoria_only', 'assets/screen_victoria_only.png'],
-            ['screen_derrota_only', 'assets/screen_derrota_only.png'],
-            ['screen_desarrollo', 'assets/screen_desarrollo.png'],
-            ['skull_knob', 'assets/skull_knob.png'],
-            ['story_1', 'assets/story_1.png'],
-            ['story_2', 'assets/story_2.png'],
-            ['story_3', 'assets/story_3.png'],
-            ['story_4', 'assets/story_4.png'],
-            ['story_5', 'assets/story_5.png']
+            ['screen_inicio', `${assetBase}screen_inicio.png`],
+            ['screen_cargando', `${assetBase}screen_cargando.png`],
+            ['screen_pausa', `${assetBase}screen_pausa.png`],
+            ['screen_opciones', `${assetBase}screen_opciones.png`],
+            ['screen_mapa', `${assetBase}screen_mapa.png`],
+            ['screen_victoria_only', `${assetBase}screen_victoria_only.png`],
+            ['screen_derrota_only', `${assetBase}screen_derrota_only.png`],
+            ['screen_desarrollo', `${assetBase}screen_desarrollo.png`],
+            ['skull_knob', `${assetBase}skull_knob.png`],
+            ['story_1', `${assetBase}story_1.png`],
+            ['story_2', `${assetBase}story_2.png`],
+            ['story_3', `${assetBase}story_3.png`],
+            ['story_4', `${assetBase}story_4.png`],
+            ['story_5', `${assetBase}story_5.png`]
         ];
 
         assets.forEach(([key, path]) => {

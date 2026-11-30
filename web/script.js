@@ -74,41 +74,42 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ------------------------------------------------------------------------
      3. CRÓNICAS DE HISTORIA (5 CAPÍTULOS ESTILO THE WITCHER / WOW LORE)
      ------------------------------------------------------------------------ */
+  const assetPrefix = window.RIP_WEB_ASSET_PREFIX || '../assets/';
   const LORE_CHAPTERS = [
     {
       badge: 'CAPÍTULO I · CRÓNICA POST-MORTEM',
       title: 'EL DÍA DESPUÉS DEL APOCALIPSIS',
       quote: '«Gruñíamos mirando al techo durante semanas… ya no quedaba ni un solo cerebro fresco que perseguir.»',
       desc: 'El apocalipsis pasó y convirtió a toda la humanidad en zombies. Pero nadie les advirtió la peor parte: sin humanos vivos para cazar, la eternidad se volvió insoportablemente aburrida.',
-      img: '../assets/story_1.png'
+      img: `${assetPrefix}story_1.png`
     },
     {
       badge: 'CAPÍTULO II · EL DESPERTAR DEL AZAR',
       title: 'LA FIEBRE DE LAS APUESTAS',
       quote: '«Descubrimos que perder la quijada en una mala mano hacía latir nuestros corazones secos.»',
       desc: 'Buscando algo que hacer con sus siglos libres, las hordas abrieron las bóvedas de los antiguos casinos. Apostar fichas oxidadas devolvió la emoción a las criptas.',
-      img: '../assets/story_2.png'
+      img: `${assetPrefix}story_2.png`
     },
     {
       badge: 'CAPÍTULO III · CLAUSURA E HIBERNACIÓN',
       title: '¿POR QUÉ SE APAGÓ EL JUEGO DE FRUTAS?',
       quote: '«Las 24 luces parpadeantes nos daban migraña necrótica… y Roko se comió los cables creyendo que eran lombrices.»',
       desc: 'Intentaron jugar a las máquinas tragamonedas de frutas, pero tantos destellos LED provocaban cortocircuitos en sus cerebros podridos. La máquina quedó en hibernación indefinida.',
-      img: '../assets/story_3.png'
+      img: `${assetPrefix}story_3.png`
     },
     {
       badge: 'CAPÍTULO IV · LA LEY DEL 21',
       title: 'EL REY INDISCUTIBLE: BLACKJACK 21',
       quote: '«A un buen zombi no le gusta pensar demasiado. ¡Solo sumamos hasta 21 con los dedos que nos quedan!»',
       desc: 'El Póker exigía fingir caras que ya se les habían caído y el Ajedrez derretía sus neuronas. En cambio, el Blackjack 21 era directo, brutal y perfecto para mentes descomponiéndose.',
-      img: '../assets/story_4.png'
+      img: `${assetPrefix}story_4.png`
     },
     {
       badge: 'CAPÍTULO V · EL SEÑOR DE LA BANCA',
       title: 'EL RETO DE DON PUTREFACTO',
       quote: '«Si logras dejarme sin un solo centavo en la mesa, te abriré las puertas del siguiente Casino.»',
       desc: 'En lo profundo del Río Estigio gobierna Don Putrefacto, el Crupier Eterno. Para avanzar por los 5 Casinos del Inframundo tendrás que vaciar su banca hasta dejarlo en $0.',
-      img: '../assets/story_5.png'
+      img: `${assetPrefix}story_5.png`
     }
   ];
 
@@ -389,5 +390,21 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('modal-close-bg')?.addEventListener('click', closeModal);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModal();
+  });
+
+  /* ------------------------------------------------------------------------
+     7. COPIAR ARCHIVO YAML DE CI/CD AL PORTAPAPELES
+     ------------------------------------------------------------------------ */
+  const btnCopyYaml = document.getElementById('btn-copy-yaml');
+  const yamlCodeContent = document.getElementById('yaml-code-content');
+  btnCopyYaml?.addEventListener('click', () => {
+    if (!yamlCodeContent) return;
+    navigator.clipboard.writeText(yamlCodeContent.innerText).then(() => {
+      const prev = btnCopyYaml.textContent;
+      btnCopyYaml.textContent = '✓ ¡YAML Copiado!';
+      setTimeout(() => {
+        btnCopyYaml.textContent = prev;
+      }, 1800);
+    });
   });
 });
