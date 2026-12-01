@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>GDD — RIP &amp; DEAL: Blackjack 21 (Presentación Oficial)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@700;800;900&family=Luckiest+Guy&family=Outfit:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crypt-deep: #050b0e;
+      --crypt-mid: #0c1a20;
+      --crypt-panel: #10232b;
+      --stone-border: #2a4c56;
+      --lime-neon: #9ef01a;
+      --lime-soft: #c7f96e;
+      --gold-royal: #f8b700;
+      --gold-pale: #ffe79b;
+      --crimson: #d92638;
+      --bone: #f2ead8;
+      --muted: #b2c5c9;
+      --emerald-felt: #3b8c75;
+    }
+
+    @page {
+      size: 1376px 768px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      background: #020507;
+      font-family: 'Outfit', sans-serif;
+      color: var(--bone);
+    }
+
+    .slide {
+      width: 1376px;
+      height: 768px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #122931 0%, #09161b 55%, #040a0d 100%);
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+      padding: 36px 52px 34px;
+      border-bottom: 1px solid #000;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Fondo de imagen sutil con viñeta */
+    .slide-bg-img {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.16;
+      filter: contrast(1.15) saturate(1.1);
+      z-index: 0;
+    }
+
+    .slide-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(8, 20, 25, 0.32) 0%, rgba(4, 10, 13, 0.94) 85%),
+        repeating-linear-gradient(0deg, rgba(158, 240, 26, 0.015) 0 2px, transparent 2px 6px);
+      z-index: 1;
+    }
+
+    /* Marco exterior estilo cómic piedra + brillo lima/oro */
+    .slide-border-frame {
+      position: absolute;
+      inset: 14px;
+      border: 3px solid #1f3c44;
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 1px rgba(158, 240, 26, 0.28);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .slide-border-frame::before,
+    .slide-border-frame::after {
+      content: '';
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--lime-neon);
+    }
+
+    .slide-border-frame::before {
+      top: -3px; left: -3px;
+      border-right: none; border-bottom: none;
+      border-top-left-radius: 12px;
+    }
+
+    .slide-border-frame::after {
+      bottom: -3px; right: -3px;
+      border-left: none; border-top: none;
+      border-bottom-right-radius: 12px;
+    }
+
+    .slide-inner {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Cabecera superior de diapositiva */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid rgba(158, 240, 26, 0.35);
+    }
+
+    .slide-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 2.2px;
+      color: var(--lime-neon);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-family: 'Luckiest Guy', cursive;
+      font-size: 36px;
+      letter-spacing: 1.5px;
+      color: var(--gold-pale);
+      text-shadow: 3px 3px 0 #04090c, 0 0 16px rgba(248, 183, 0, 0.3);
+      line-height: 1.05;
+    }
+
+    .slide-num-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(6, 15, 19, 0.9);
+      border: 2px solid var(--gold-royal);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--gold-pale);
+    }
+
+    .slide-num-pill span.dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--lime-neon);
+      box-shadow: 0 0 8px var(--lime-neon);
+    }
+
+    /* Pie de diapositiva */
+    .slide-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #82a0a6;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slide-footer strong {
+      color: var(--gold-pale);
+    }
+
+    /* Tarjetas estilo piedra oscura cómic */
+    .comic-card {
+      background: linear-gradient(180deg, rgba(19, 41, 49, 0.94) 0%, rgba(9, 21, 26, 0.96) 100%);
+      border: 2.5px solid #2b545f;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 18px 20px;
+    }
+
+    .comic-card.gold-edge {
+      border-color: var(--gold-royal);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7), 0 0 16px rgba(248, 183, 0, 0.15);
+    }
+
+    .comic-card.lime-edge {
+      border-color: var(--lime-neon);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7), 0 0 16px rgba(158, 240, 26, 0.14);
+    }
+
+    .card-kicker {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--lime-neon);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-heading {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--gold-pale);
+      margin-bottom: 8px;
+    }
+
+    /* Tablas profesionales */
+    table.gdd-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.gdd-table th {
+      background: linear-gradient(180deg, #1b3b46 0%, #11262e 100%);
+      color: var(--lime-neon);
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 9px 11px;
+      text-align: left;
+      border: 1.5px solid #2c5561;
+    }
+
+    table.gdd-table td {
+      padding: 8px 11px;
+      border: 1px solid rgba(44, 85, 97, 0.7);
+      background: rgba(8, 19, 24, 0.86);
+      color: var(--bone);
+      vertical-align: top;
+      line-height: 1.35;
+    }
+
+    table.gdd-table tr:nth-child(even) td {
+      background: rgba(13, 29, 36, 0.9);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(158, 240, 26, 0.14);
+      border: 1px solid var(--lime-neon);
+      color: var(--lime-soft);
+      font-weight: 700;
+    }
+
+    .tag-pill.gold {
+      background: rgba(248, 183, 0, 0.15);
+      border-color: var(--gold-royal);
+      color: var(--gold-pale);
+    }
+
+    .tag-pill.red {
+      background: rgba(217, 38, 56, 0.18);
+      border-color: #ff5969;
+      color: #ffb8bf;
+    }
+
+    /* ============================================================
+       SLIDE 1: PORTADA ESTILO RIP & DEAL
+       ============================================================ */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-logo {
+      width: 340px;
+      height: auto;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.95));
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #9ef01a, #5ea800);
+      color: #061209;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 5px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cover-title {
+      font-family: 'Luckiest Guy', cursive;
+      font-size: 52px;
+      line-height: 1.03;
+      color: #ffffff;
+      text-shadow: 4px 4px 0 #04090c, 0 0 24px rgba(158, 240, 26, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .cover-title span {
+      color: var(--gold-royal);
+    }
+
+    .cover-pitch {
+      background: rgba(7, 17, 22, 0.9);
+      border-left: 4px solid var(--lime-neon);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: #e8f0ed;
+      margin-bottom: 18px;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .meta-box {
+      background: rgba(11, 25, 31, 0.92);
+      border: 1.5px solid #2a4f5a;
+      border-radius: 10px;
+      padding: 9px 13px;
+    }
+
+    .meta-box small {
+      display: block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--lime-neon);
+      text-transform: uppercase;
+    }
+
+    .meta-box strong {
+      font-size: 14px;
+      color: var(--gold-pale);
+    }
+
+    .cover-art-frame {
+      position: relative;
+      border: 3px solid var(--gold-royal);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 28px rgba(158, 240, 26, 0.2);
+      background: #04090c;
+    }
+
+    .cover-art-frame img {
+      width: 100%;
+      height: 410px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-art-caption {
+      background: linear-gradient(90deg, #09171d, #122c35);
+      padding: 12px 16px;
+      border-top: 2px solid var(--gold-royal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    /* ============================================================
+       SLIDE 2: HIGH CONCEPT & PILARES MDA
+       ============================================================ */
+    .mda-flow {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr 40px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mda-arrow {
+      text-align: center;
+      font-size: 28px;
+      color: var(--lime-neon);
+      font-weight: 900;
+      text-shadow: 0 0 12px var(--lime-neon);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    .pillar-num {
+      font-family: 'Luckiest Guy', cursive;
+      font-size: 32px;
+      color: var(--lime-neon);
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 4px;
+    }
+
+    /* ============================================================
+       SLIDE 3: CORE LOOP VISUAL (MICRO Y MACRO)
+       ============================================================ */
+    .loop-diagram-wrap {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .loop-steps-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .loop-node {
+      background: linear-gradient(180deg, #17343e 0%, #0b1b21 100%);
+      border: 2px solid var(--lime-neon);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      position: relative;
+    }
+
+    .loop-node-idx {
+      width: 26px;
+      height: 26px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: var(--gold-royal);
+      color: #160c00;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loop-node h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      color: var(--gold-pale);
+      margin-bottom: 5px;
+    }
+
+    .loop-node p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .win-loss-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .wl-card {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 2px solid;
+    }
+
+    .wl-card.win {
+      background: rgba(24, 64, 41, 0.45);
+      border-color: var(--lime-neon);
+    }
+
+    .wl-card.loss {
+      background: rgba(78, 17, 26, 0.48);
+      border-color: #ff4d5e;
+    }
+
+    /* ============================================================
+       SLIDE 5: NARRATIVA Y PERSONAJES
+       ============================================================ */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .story-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .story-thumb {
+      border: 2px solid var(--gold-royal);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .story-thumb img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-thumb span {
+      display: block;
+      font-size: 10.5px;
+      text-align: center;
+      padding: 4px;
+      background: #081318;
+      color: var(--gold-pale);
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       SLIDE 6: 5 CASINOS Y TAPICES
+       ============================================================ */
+    .casinos-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.48fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .map-card-img {
+      width: 100%;
+      height: 315px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--gold-royal);
+      margin-bottom: 10px;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1px solid #fff;
+    }
+
+    /* ============================================================
+       SLIDE 7: GREYBOX / MAPA ESPACIAL DEL NIVEL
+       ============================================================ */
+    .greybox-canvas {
+      flex: 1;
+      background: #071318;
+      border: 3px solid var(--lime-neon);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-rows: 52px 190px 1fr;
+      gap: 10px;
+      position: relative;
+    }
+
+    .gb-hud {
+      background: rgba(16, 39, 48, 0.95);
+      border: 2px dashed var(--gold-royal);
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1.1fr;
+      align-items: center;
+      padding: 0 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12.5px;
+      color: var(--gold-pale);
+    }
+
+    .gb-hall {
+      background: linear-gradient(180deg, #0d2129, #102a31);
+      border: 2px dashed #5ba8b8;
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      align-items: center;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .gb-table {
+      background: radial-gradient(ellipse at 50% 10%, #449e84 0%, #2d6f5c 60%, #174034 100%);
+      border: 6px solid #593b23;
+      border-radius: 160px 160px 14px 14px;
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr 250px;
+      align-items: center;
+      gap: 16px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .gb-zone {
+      background: rgba(4, 11, 14, 0.78);
+      border: 1.5px solid var(--lime-neon);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .gb-zone strong {
+      color: var(--gold-pale);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12.5px;
+    }
+
+    /* ============================================================
+       SLIDE 8: ARTE, PALETA Y MOODBOARD
+       ============================================================ */
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .swatch-card {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #2b545f;
+      background: #08141a;
+    }
+
+    .swatch-top {
+      height: 58px;
+      border-bottom: 2px solid #04090c;
+    }
+
+    .swatch-info {
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+
+    .swatch-info strong {
+      display: block;
+      color: var(--gold-pale);
+      font-size: 12.5px;
+    }
+
+    .moodboard-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      flex: 1;
+    }
+
+    .mood-item {
+      border: 2.5px solid var(--gold-royal);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #061015;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mood-item img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mood-item .mood-cap {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .mood-item .mood-cap strong {
+      color: var(--lime-neon);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ============================================================
+       SLIDE 9: AUDIO & FLUJO UI/UX
+       ============================================================ */
+    .audio-ui-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .ui-flow-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flow-pill {
+      flex: 1;
+      text-align: center;
+      padding: 10px 8px;
+      background: #0b1c23;
+      border: 2px solid var(--gold-royal);
+      border-radius: 10px;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-pale);
+    }
+
+    .flow-pill.main {
+      border-color: var(--lime-neon);
+      background: rgba(158, 240, 26, 0.14);
+      color: #ffffff;
+    }
+
+    .flow-arr {
+      color: var(--lime-neon);
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .mini-screens {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mini-screens img {
+      width: 100%;
+      height: 98px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid #2e5d6a;
+    }
+
+    /* ============================================================
+       SLIDE 10: ALCANCE TÉCNICO & MATRIZ MOSCOW
+       ============================================================ */
+    .moscow-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .moscow-card {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 2px solid;
+      background: rgba(9, 20, 25, 0.94);
+    }
+
+    .moscow-card.must   { border-color: #9ef01a; }
+    .moscow-card.should { border-color: #38bdf8; }
+    .moscow-card.could  { border-color: #f8b700; }
+    .moscow-card.wont   { border-color: #ef4444; }
+
+    .moscow-card h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .moscow-card ul {
+      padding-left: 18px;
+      font-size: 12.8px;
+      line-height: 1.42;
+      color: var(--bone);
+    }
+
+    .tech-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .tech-pill {
+      background: rgba(14, 31, 38, 0.94);
+      border: 1.5px solid var(--gold-royal);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .tech-pill strong {
+      display: block;
+      color: var(--lime-neon);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 1: PORTADA Y FICHA TÉCNICA (HIGH CONCEPT)
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_inicio.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="cover-layout">
+        <div>
+          <img src="assets/logo_rir_deal.png" alt="RIP & Deal Logo" class="cover-logo" />
+          <div class="cover-badge">EXAMEN: GAME DESIGN DOCUMENT (GDD) · ISWD823 GR3</div>
+          <h1 class="cover-title">RIP &amp; DEAL<br /><span>BLACKJACK 21</span></h1>
+
+          <div class="cover-pitch">
+            <strong style="color:#9ef01a; display:block; margin-bottom:4px; font-size:12px; letter-spacing:1.4px;">ELEVATOR PITCH (HIGH CONCEPT)</strong>
+            «<strong>RIP &amp; Deal</strong> es un juego de estrategia y Blackjack 21 en primera persona donde, tras un apocalipsis que convirtió a la humanidad en zombies demasiado perezosos para pensar, desafías al sarcástico crupier esquelético <strong>Don Putrefacto</strong> en 5 casinos del Río Estigio usando cálculo mental rápido, probabilidad y apuestas de <strong>$5 a $500</strong> para dejar su banca en <strong>$0</strong>.»
+          </div>
+
+          <div class="cover-meta-grid">
+            <div class="meta-box">
+              <small>Autor y Roles (Individual)</small>
+              <strong>Leonardo Maldonado · EPN</strong>
+            </div>
+            <div class="meta-box">
+              <small>Género y Motor</small>
+              <strong>Estrategia Cartas · Phaser 3 (HTML5)</strong>
+            </div>
+            <div class="meta-box">
+              <small>Plataforma &amp; Resolución</small>
+              <strong>Web (GitHub Pages / Itch.io) · 1376×768</strong>
+            </div>
+            <div class="meta-box">
+              <small>Público &amp; Clasificación</small>
+              <strong>14–35 años · ESRB Creativa «Z-21»</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-art-frame">
+          <img src="assets/screen_mesa_base.png" alt="Escenario Principal RIP & Deal" />
+          <div class="cover-art-caption">
+            <div>
+              <strong style="color:#ffe79b; font-family:'Cinzel',serif;">ESTILO VISUAL: CÓMIC OSCURO 2D</strong><br />
+              <span style="color:#b2c5c9; font-size:12px;">Rigging procedural óseo + 5 tapices de mesa únicos</span>
+            </div>
+            <span class="tag-pill">v2.0 PRODUCCIÓN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>Escuela Politécnica Nacional (EPN)</strong> · Facultad de Ingeniería de Sistemas · Juegos Interactivos (ISWD823)</span>
+        <span><strong>Escaparate:</strong> scorguss.github.io/maldonado-leonardo-jueg-gr3/ · <strong>Diapositiva 01 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 2: SECCIÓN 2 — PILARES DE DISEÑO Y ENFOQUE MDA
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/story_2.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 02 · Identidad y Experiencia del Jugador</div>
+          <h2 class="slide-title">PILARES DE DISEÑO Y ENFOQUE MDA</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 2 · 15% RÚBRICA</div>
+      </div>
+
+      <!-- Flujo MDA -->
+      <div class="mda-flow">
+        <div class="comic-card lime-edge">
+          <div class="card-kicker">M · MECHANICS (REGLAS EN CÓDIGO)</div>
+          <div class="card-heading">Matemática y Apuestas</div>
+          <p style="font-size:13px; color:#d2e2e5; line-height:1.4;">
+            • Baraja de 52 cartas (<strong>As = 1 u 11</strong>)<br />
+            • 5 fichas talladas en piedra: <strong>$5 a $500</strong><br />
+            • IA Crupier fija: <strong>Pide ≤16 · Planta ≥17</strong><br />
+            • Meta de nivel: <strong>Banca Crupier = $0</strong>
+          </p>
+        </div>
+
+        <div class="mda-arrow">➜</div>
+
+        <div class="comic-card gold-edge">
+          <div class="card-kicker">D · DYNAMICS (INTERACCIÓN)</div>
+          <div class="card-heading">Tensión Táctica en Mesa</div>
+          <p style="font-size:13px; color:#d2e2e5; line-height:1.4;">
+            • Riesgo de quiebra (<em>Bust</em>) vs. <strong>Doblar 2x</strong><br />
+            • Lectura de la carta visible del Crupier<br />
+            • Gestión de capital entre 5 casinos<br />
+            • Duelo verbal con voz sintetizada
+          </p>
+        </div>
+
+        <div class="mda-arrow">➜</div>
+
+        <div class="comic-card lime-edge">
+          <div class="card-kicker">A · AESTHETICS (EMOCIÓN)</div>
+          <div class="card-heading">Experiencia Buscada</div>
+          <p style="font-size:13px; color:#d2e2e5; line-height:1.4;">
+            • <strong>Desafío y Dominio:</strong> ganar con cálculo<br />
+            • <strong>Humor Negro:</strong> comedia macabra viva<br />
+            • <strong>Progresión Tangible:</strong> conquistar el mapa<br />
+            • <strong>Tactilidad:</strong> inmersión en 1.ª persona
+          </p>
+        </div>
+      </div>
+
+      <!-- Los 3 Pilares Innegociables -->
+      <div class="pillars-grid">
+        <div class="comic-card">
+          <div class="pillar-num">PILAR 01</div>
+          <div class="card-heading">Tensión Matemática Accesible</div>
+          <p style="font-size:13.5px; color:#c8d8dc; line-height:1.48;">
+            <strong>«Pensar duele, pero paga 3 a 2.»</strong> Cada 5 segundos el jugador toma una decisión de alto impacto (Pedir, Plantarse o Doblar), entrenando aritmética rápida y probabilidad condicional sin sentirse en un examen escolar.
+          </p>
+        </div>
+
+        <div class="comic-card gold-edge">
+          <div class="pillar-num" style="color:var(--gold-royal);">PILAR 02</div>
+          <div class="card-heading">Duelo de Banca a Suma Cero</div>
+          <p style="font-size:13.5px; color:#c8d8dc; line-height:1.48;">
+            Cada casino es un <strong>combate contra un Jefe con barra de vida financiera</strong>. Lo que ganas sale de la bóveda de Don Putrefacto; solo accedes al siguiente nivel cuando lo dejas exactamente en <strong>$0</strong>.
+          </p>
+        </div>
+
+        <div class="comic-card">
+          <div class="pillar-num">PILAR 03</div>
+          <div class="card-heading">Mesa Viva e Interfaz Fiel</div>
+          <p style="font-size:13.5px; color:#c8d8dc; line-height:1.48;">
+            Escenario dibujado en 1.ª persona con <strong>Don Putrefacto articulado</strong>, bandeja de piedra con 5 contadores LED, grimorio físico <code>REGLAS</code> e <strong>iluminación exacta sobre el polígono</strong> de cada botón sin desplazamientos.
+          </p>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Resonancia Ludonarrativa: Aprender probabilidad bajo presión para vencer a la banca zombi</span>
+        <span><strong>Diapositiva 02 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 3: SECCIÓN 3A — CORE LOOP Y CONDICIONES WIN/LOSS
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_mesa_base.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 03 · Corazón Jugable del Proyecto (Parte 1)</div>
+          <h2 class="slide-title">CORE LOOP Y CONDICIONES DE VICTORIA / DERROTA</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 3 · 30% RÚBRICA</div>
+      </div>
+
+      <div class="loop-diagram-wrap">
+        <!-- Columna Izquierda: Micro Loop + Win/Loss -->
+        <div style="display:flex; flex-direction:column;">
+          <div class="comic-card lime-edge">
+            <div class="card-kicker">BUCLE MICRO · MANO DE BLACKJACK (15 – 30 SEGUNDOS)</div>
+            <div class="loop-steps-row">
+              <div class="loop-node">
+                <div class="loop-node-idx">1</div>
+                <h4>APOSTAR</h4>
+                <p>Elegir fichas ($5 a $500) en la bandeja de piedra.</p>
+              </div>
+              <div class="loop-node">
+                <div class="loop-node-idx">2</div>
+                <h4>REPARTIR</h4>
+                <p>2 cartas al jugador y 2 al Crupier (1 oculta).</p>
+              </div>
+              <div class="loop-node">
+                <div class="loop-node-idx">3</div>
+                <h4>DECIDIR</h4>
+                <p>Calcular 21: Pedir, Plantarse o Doblar (2x).</p>
+              </div>
+              <div class="loop-node">
+                <div class="loop-node-idx">4</div>
+                <h4>RESOLVER</h4>
+                <p>Volteo 3D: Crupier pide ≤16 y planta ≥17.</p>
+              </div>
+              <div class="loop-node">
+                <div class="loop-node-idx">5</div>
+                <h4>LIQUIDAR</h4>
+                <p>Lo ganado se resta de la Banca del Crupier.</p>
+              </div>
+            </div>
+            <div style="text-align:center; font-family:'Share Tech Mono',monospace; font-size:12px; color:#9ef01a; background:rgba(0,0,0,0.45); padding:6px; border-radius:6px;">
+              ↻ CICLO MACRO: ¿Banca del Crupier == $0? ── NO → Nueva Mano ── SÍ → 🏆 Victoria + Desbloqueo de Nuevo Casino y Tapiz
+            </div>
+          </div>
+
+          <div class="win-loss-boxes">
+            <div class="wl-card win">
+              <div class="card-kicker" style="color:#9ef01a;">🏆 CONDICIÓN DE VICTORIA DE NIVEL</div>
+              <p style="font-size:13.5px; line-height:1.42;">
+                • <strong>Meta Exacta:</strong> Reducir <code>dealerBankroll</code> hasta <strong>$0</strong>.<br />
+                • <strong>Resultado:</strong> Pantalla dedicada de Victoria, guardado en <code>localStorage</code> y desbloqueo permanente del siguiente Casino en el Mapa del Río Estigio.
+              </p>
+            </div>
+            <div class="wl-card loss">
+              <div class="card-kicker" style="color:#ff6b7a;">💀 CONDICIÓN DE DERROTA Y RECUPERACIÓN</div>
+              <p style="font-size:13.5px; line-height:1.42;">
+                • <strong>Bancarrota:</strong> Terminar una mano con <code>playerBankroll &lt; $5</code>.<br />
+                • <strong>Resultado:</strong> Pantalla de Derrota con botón <strong>REINTENTAR</strong> (restaura banca fresca de $1,000) o <strong>Tienda Post-Mortem satírica</strong> (+$200 gratis).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Tabla de Pagos -->
+        <div class="comic-card gold-edge" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="card-kicker">ECONOMÍA DE SUMA CERO (APUESTA = B)</div>
+            <div class="card-heading">Tabla Oficial de Liquidación</div>
+            <table class="gdd-table" style="margin-top:8px;">
+              <thead>
+                <tr>
+                  <th>Resultado</th>
+                  <th>Tu Saldo</th>
+                  <th>Banca Crupier</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:#ffe79b;">⚡ Blackjack 21</strong><br /><small>21 con 2 cartas</small></td>
+                  <td><span class="tag-pill">+1.5 × B (3:2)</span></td>
+                  <td><span class="tag-pill red">-1.5 × B</span></td>
+                </tr>
+                <tr>
+                  <td><strong style="color:#9ef01a;">🏆 Victoria</strong><br /><small>Mayor que Crupier</small></td>
+                  <td><span class="tag-pill">+1.0 × B (1:1)</span></td>
+                  <td><span class="tag-pill red">-1.0 × B</span></td>
+                </tr>
+                <tr>
+                  <td><strong>🤝 Empate</strong><br /><small>Misma suma</small></td>
+                  <td><span class="tag-pill gold">Devuelve B</span></td>
+                  <td>Sin cambio</td>
+                </tr>
+                <tr>
+                  <td><strong style="color:#ff6b7a;">💀 Derrota / Bust</strong><br /><small>&gt;21 o menor</small></td>
+                  <td><span class="tag-pill red">Pierde B</span></td>
+                  <td><span class="tag-pill">+1.0 × B</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px; background:rgba(4,10,13,0.7); border:1px solid var(--gold-royal); border-radius:8px; padding:10px 12px; font-size:12.5px; color:#e6d9ba;">
+            <strong>💡 Regla de Oro del As:</strong> Cada <strong>As</strong> vale <code>11</code> por defecto y se ajusta automáticamente a <code>1</code> si el puntaje total supera <code>21</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Flujo de Core Loop validado directamente en <code>BlackjackScene</code> (game.js)</span>
+        <span><strong>Diapositiva 03 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 4: SECCIÓN 3B — TABLA COMPLETA DE MECÁNICAS PRINCIPALES
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/story_4.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 03 · Corazón Jugable del Proyecto (Parte 2)</div>
+          <h2 class="slide-title">TABLA DE MECÁNICAS, INPUTS Y FEEDBACK</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 3 · 30% RÚBRICA</div>
+      </div>
+
+      <div class="comic-card" style="padding:14px 16px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+        <table class="gdd-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">Mecánica</th>
+              <th style="width:17%;">Input / Control</th>
+              <th style="width:33%;">Descripción y Regla Exacta</th>
+              <th style="width:32%;">Feedback Visual, Sonoro y Narrativo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Apuesta en Bandeja de Piedra</strong></td>
+              <td><span class="tag-pill">Clic</span> en fichas<br /><code>$5 · $25 · $50 · $100 · $500</code></td>
+              <td>Suma el valor a <code>currentBet</code> si <code>playerBankroll ≥ valor</code>. Actualiza el contador individual de cada una de las 5 ranuras.</td>
+              <td>Ficha vuela al círculo central + sube contador LED verde (<code>0-99</code>) + <code>playChip()</code> + comentario si apuesta ≥$100.</td>
+            </tr>
+            <tr>
+              <td><strong>Repartir Mano (<em>Deal</em>)</strong></td>
+              <td><span class="tag-pill">ENTER</span> o Clic en Mazo / <code>REPARTIR</code></td>
+              <td>Baraja <em>Fisher-Yates</em> (si quedan &lt;15 cartas). Reparte 2 cartas al jugador y 2 al Crupier (1 boca abajo) cada 260 ms.</td>
+              <td>Mano derecha esquelética se extiende desde el sabot + sonido de roce <code>playCardDeal()</code> + chequeo instantáneo de Blackjack 21.</td>
+            </tr>
+            <tr>
+              <td><strong>Pedir Carta (<em>Hit</em>)</strong></td>
+              <td><span class="tag-pill">ESPACIO</span> / <span class="tag-pill">H</span> o Botón <code>PEDIR</code></td>
+              <td>Entrega 1 carta adicional. Recalcula Ases (11→1). Si suma 21 exactos pasa turno; si &gt;21 declara <em>Bust</em> inmediato.</td>
+              <td>Animación de lanzamiento + actualización <code>TU MANO: X</code>. En <em>Bust</em>: sello rojo <code>¡TE PASASTE!</code> + burla de Don Putrefacto.</td>
+            </tr>
+            <tr>
+              <td><strong>Plantarse (<em>Stand</em>)</strong></td>
+              <td><span class="tag-pill">S</span> o Botón <code>PLANTARSE</code></td>
+              <td>Cierra tu mano y dispara el turno del Crupier: obligado a pedir carta con ≤16 cada 720 ms y plantarse con ≥17.</td>
+              <td>Giro 3D (<code>scaleX 1→0→1</code>) revela carta oculta + mandíbula del Crupier se anima al anunciar el resultado final.</td>
+            </tr>
+            <tr>
+              <td><strong>Doblar Apuesta (<em>Double Down</em>)</strong></td>
+              <td><span class="tag-pill">D</span> o Botón <code>DOBLAR</code></td>
+              <td>Solo con 2 cartas iniciales y saldo suficiente. Duplica apuesta (<code>×2</code>), reparte <strong>exactamente 1 carta</strong> y planta automáticamente.</td>
+              <td>Vuela segunda pila de fichas + doble <code>playChip()</code> + carta decisiva con destello dorado y frase de asombro del Crupier.</td>
+            </tr>
+            <tr>
+              <td><strong>Limpiar / Grimorio / Pausa</strong></td>
+              <td><span class="tag-pill">C</span> · Clic Libro <code>REGLAS</code> · <span class="tag-pill">ESC</span></td>
+              <td><code>C</code> devuelve apuesta antes de repartir; el libro despliega manual sin pausar estado; <code>ESC</code> abre Pausa y Opciones.</td>
+              <td>Iluminación exacta sobre el polígono del borde (<code>BlendModes.ADD</code>) + <code>playStoneClack()</code> sin desplazar ningún botón.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Accesibilidad dual: 100% jugable con ratón o atajos rápidos de teclado</span>
+        <span><strong>Diapositiva 04 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 5: SECCIÓN 4 — NARRATIVA, MUNDO Y PERSONAJES
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/story_5.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 04 · Contexto Narrativo y Comportamiento de Entidades</div>
+          <h2 class="slide-title">NARRATIVA, MUNDO Y PERSONAJES</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 4 · 20% RÚBRICA</div>
+      </div>
+
+      <div class="story-grid">
+        <!-- Premisa + Cinemática estilo The Witcher -->
+        <div class="comic-card gold-edge" style="display:flex; flex-direction:column;">
+          <div class="card-kicker">PREMISA Y CONTEXTO (CINEMÁTICA DE 5 CAPÍTULOS)</div>
+          <div class="card-heading">El Día Después del Apocalipsis</div>
+          <p style="font-size:13.8px; color:#d8e6e8; line-height:1.48; margin-bottom:10px;">
+            El apocalipsis zombi fue un éxito total: toda la humanidad se convirtió en muertos vivientes. Pero sin humanos vivos que perseguir, la eternidad se volvió insoportablemente aburrida y las hordas reabrieron los casinos subterráneos del <strong>Río Estigio</strong>.
+          </p>
+          <p style="font-size:13.8px; color:#d8e6e8; line-height:1.48;">
+            Las máquinas de frutas (<em>Suerte &amp; Fruta</em>) fueron clausuradas cuando <strong>Roko</strong> se comió sus cables y sus 24 luces LED causaban migraña necrótica. Como <strong>a los zombies no les gusta pensar demasiado</strong>, descartaron el Ajedrez y coronaron al <strong>Blackjack 21</strong> como rey indiscutible: solo exige sumar hasta 21 con los dedos que aún les quedan.
+          </p>
+
+          <div class="story-strip">
+            <div class="story-thumb">
+              <img src="assets/story_1.png" alt="Cap 1" />
+              <span>Cap. I · Aburrimiento</span>
+            </div>
+            <div class="story-thumb">
+              <img src="assets/story_3.png" alt="Cap 3" />
+              <span>Cap. III · Frutas Off</span>
+            </div>
+            <div class="story-thumb">
+              <img src="assets/story_5.png" alt="Cap 5" />
+              <span>Cap. V · El Crupier</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entidades y Patrones de Comportamiento -->
+        <div class="comic-card" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card-kicker">ENTIDADES CON FUNCIÓN JUGABLE Y PATRONES EN MOTOR</div>
+
+          <div style="display:grid; grid-template-columns:115px 1fr; gap:14px; align-items:center; background:rgba(5,12,16,0.85); border:2px solid var(--crimson); border-radius:12px; padding:12px;">
+            <img src="assets/crupier_skeleton_boss.png" alt="Don Putrefacto" style="width:110px; height:128px; object-fit:contain;" />
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-family:'Cinzel',serif; color:#ffe79b; font-size:16px;">DON PUTREFACTO (Jefe de Banca)</strong>
+                <span class="tag-pill red">RIG 6 PIEZAS</span>
+              </div>
+              <p style="font-size:12.6px; color:#d2e0e3; line-height:1.4; margin-top:4px;">
+                • <strong>Patrón IA:</strong> Pide carta cada <code>720 ms</code> con suma ≤16; se planta en ≥17.<br />
+                • <strong>Animación:</strong> Cráneo anatómico, mandíbula móvil sincronizada con voz FM y manos esqueléticas que reparten cartas desde el sabot.<br />
+                • <strong>Personalidad:</strong> +40 frases sarcásticas contextuales (<code>DEALER_QUOTES</code>).
+              </p>
+            </div>
+          </div>
+
+          <table class="gdd-table">
+            <thead>
+              <tr>
+                <th style="width:26%;">Entidad / NPC</th>
+                <th style="width:24%;">Rol</th>
+                <th style="width:50%;">Motivación y Comportamiento en Juego</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Apostador No-Muerto</strong></td>
+                <td>Jugador (1.ª Persona)</td>
+                <td>Conservó 1 neurona funcional; gestiona fichas ($5–$500), calcula probabilidad y desbloquea los 5 casinos.</td>
+              </tr>
+              <tr>
+                <td><strong>Larry «Cerebro Lento»</strong></td>
+                <td>Arquetipo Táctico</td>
+                <td>Ex-contador zombi; encarna el juego prudente y el cálculo de manos blandas frente a cartas débiles del Crupier.</td>
+              </tr>
+              <tr>
+                <td><strong>Roko «Mandíbula Floja»</strong></td>
+                <td>Arquetipo <em>All-In</em></td>
+                <td>Culpable del apagón de las tragamonedas; simboliza el uso arriesgado de <code>DOBLAR</code> y fichas de $500.</td>
+              </tr>
+              <tr>
+                <td><strong>Horda del Salón</strong></td>
+                <td>Ambientación Activa</td>
+                <td>Siluetas animadas con <em>tweens</em> sinusoidales en las 4 mesas traseras que dan vida al casino subterráneo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Cinemática narrada estilo <em>The Witcher</em> (1 pantalla ilustrada por cada punto de la historia)</span>
+        <span><strong>Diapositiva 05 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 6: SECCIÓN 5A — DISEÑO DE NIVELES, 5 CASINOS Y TAPICES
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_mapa.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 05 · Estructura de Campaña y Curva de Dificultad</div>
+          <h2 class="slide-title">PROGRESIÓN POR 5 CASINOS Y TAPICES EXCLUSIVOS</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 5 · 20% RÚBRICA</div>
+      </div>
+
+      <div class="casinos-layout">
+        <!-- Mapa del Río Estigio -->
+        <div class="comic-card gold-edge" style="display:flex; flex-direction:column;">
+          <div class="card-kicker">MAPA DEL RÍO ESTIGIO (CASINOMAPSCENE)</div>
+          <img src="assets/screen_mapa.png" alt="Mapa de los 5 Casinos" class="map-card-img" />
+          <div style="font-size:13px; color:#d8e6e8; line-height:1.45;">
+            <strong style="color:#9ef01a;">🔒 Regla de Desbloqueo Estricto:</strong><br />
+            Al iniciar solo el <strong>Casino 1</strong> está abierto (<code>unlockedCasinoMax = 1</code>). Solo puedes viajar en barca a un Casino superior tras vencer al anterior dejando su banca en <strong>$0</strong>.
+          </div>
+        </div>
+
+        <!-- Tabla de los 5 Niveles y Curva Matemática -->
+        <div class="comic-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="card-kicker">EVOLUCIÓN DE BANCA, TAPIZ PROCEDURAL Y RETO POR NIVEL</div>
+            <table class="gdd-table">
+              <thead>
+                <tr>
+                  <th>Nivel</th>
+                  <th>Casino</th>
+                  <th>Banca Rival</th>
+                  <th>Tapiz de Mesa Único</th>
+                  <th>Reto / Mecánica Clave</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Niv. 1</strong></td>
+                  <td><strong>El Ataúd Dorado</strong></td>
+                  <td><span class="tag-pill">$250</span><br /><small>Ratio 0.25x</small></td>
+                  <td><span class="swatch-dot" style="background:#3b8c75;"></span>Esmeralda Cripta<br /><small>Ondas tóxicas</small></td>
+                  <td>Tutorial práctico: dominio de fichas $5–$50 y suma hasta 21.</td>
+                </tr>
+                <tr>
+                  <td><strong>Niv. 2</strong></td>
+                  <td><strong>La Ruleta Podrida</strong></td>
+                  <td><span class="tag-pill">$400</span><br /><small>Ratio 0.40x</small></td>
+                  <td><span class="swatch-dot" style="background:#4d6b3c;"></span>Musgo Taberna<br /><small>Rombos cantina</small></td>
+                  <td>Banca +60%: exige disciplina para plantarse ante riesgo de quiebra.</td>
+                </tr>
+                <tr>
+                  <td><strong>Niv. 3</strong></td>
+                  <td><strong>Feria Hoyo Negro</strong></td>
+                  <td><span class="tag-pill gold">$600</span><br /><small>Ratio 0.60x</small></td>
+                  <td><span class="swatch-dot" style="background:#3c2e6b;"></span>Púrpura Carpa<br /><small>Franjas circo</small></td>
+                  <td>Dominio de <strong>Doblar (2x)</strong> con manos de 10/11 y fichas de $100.</td>
+                </tr>
+                <tr>
+                  <td><strong>Niv. 4</strong></td>
+                  <td><strong>Búnker Colmillo</strong></td>
+                  <td><span class="tag-pill gold">$900</span><br /><small>Ratio 0.90x</small></td>
+                  <td><span class="swatch-dot" style="background:#5c261a;"></span>Carbón &amp; Brasas<br /><small>Anillos de fuego</small></td>
+                  <td>Paridad casi total de capital ($900 vs $1,000): gestión estricta de riesgo.</td>
+                </tr>
+                <tr>
+                  <td><strong>Niv. 5</strong></td>
+                  <td><strong>Trono Rey Lich</strong></td>
+                  <td><span class="tag-pill red">$1,500</span><br /><small>Ratio 1.50x</small></td>
+                  <td><span class="swatch-dot" style="background:#6b1426;"></span>Carmesí &amp; Oro<br /><small>Rosetón gótico</small></td>
+                  <td><strong>Jefe Final:</strong> El Crupier tiene +50% más fondos; exige maestría total.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:10px; font-family:'Share Tech Mono',monospace; font-size:12px; color:#ffe79b; background:rgba(4,10,13,0.75); padding:8px 12px; border-radius:8px; border:1px solid #2b545f;">
+            📈 CURVA DE PRESIÓN FINANCIERA: R(n) = Banca_Crupier(n) / Banca_Jugador($1000) ➜ [0.25 → 0.40 → 0.60 → 0.90 → 1.50]
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Cada nivel genera en tiempo real su textura exclusiva (<code>table_foreground_1..5</code>)</span>
+        <span><strong>Diapositiva 06 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 7: SECCIÓN 5B — BOCETO / MAPA CONCEPTUAL (GREYBOX DE NIVEL)
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_mesa_base.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 05 · Arquitectura Espacial del Escenario Jugable</div>
+          <h2 class="slide-title">MAPA CONCEPTUAL / GREYBOX DE MESA (1376 × 768)</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> BOCETO DE NIVEL</div>
+      </div>
+
+      <div class="greybox-canvas">
+        <!-- Zona 1: HUD Superior -->
+        <div class="gb-hud">
+          <div>⬅ [MAPA] · CASINO N: NIVEL ACTIVO</div>
+          <div style="text-align:center; color:#9ef01a;">💀 META DEL NIVEL: BANCA CRUPIER $250 → $0</div>
+          <div style="text-align:right;">💰 TU SALDO: $1,000 · [+FICHAS] · [⚙ PAUSA]</div>
+        </div>
+
+        <!-- Zona 2: Salón de Fondo y Jefe Articulado -->
+        <div class="gb-hall">
+          <div class="gb-zone">
+            <strong>🏛️ FONDO AMBIENTAL</strong>
+            Mampostería de piedra con grietas, friso de neón, 4 mesas secundarias y siluetas de zombies animadas.
+          </div>
+          <div class="gb-zone" style="border-color:var(--gold-royal); text-align:center;">
+            <strong>🎩 ENEMIGO / JEFE: DON PUTREFACTO (X:688, Y:250)</strong>
+            Sombrero Pluma Roja · Cráneo Anatómico · Mandíbula Móvil · Torso Costillas · Manos Articuladas (Izq/Der)
+          </div>
+          <div class="gb-zone" style="border-color:#ff6b7a;">
+            <strong>💬 GLOBO DE DIÁLOGO (X:980)</strong>
+            Comentarios reactivos sincronizados con la mandíbula y voz FM (<code>DEALER_QUOTES</code>).
+          </div>
+        </div>
+
+        <!-- Zona 3: Arco de Mesa en Primera Persona -->
+        <div class="gb-table">
+          <!-- Izquierda: Bandeja de 5 Fichas -->
+          <div class="gb-zone" style="border-color:var(--gold-royal);">
+            <strong>🪨 BANDEJA DE PIEDRA (INICIO)</strong>
+            5 carriles de fichas apostables:<br />
+            <span class="tag-pill">$5</span> <span class="tag-pill">$25</span> <span class="tag-pill">$50</span> <span class="tag-pill gold">$100</span> <span class="tag-pill red">$500</span><br />
+            <small style="color:#9ef01a;">+ 5 Pantallas LED [0][0][0][0][0]</small>
+          </div>
+
+          <!-- Centro: Zona de Cartas, Círculo y Botonera -->
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px;">
+              <div class="gb-zone" style="text-align:center;">
+                <strong>🎴 MAZO</strong>
+                Clic = Repartir
+              </div>
+              <div class="gb-zone" style="text-align:center; border-color:var(--gold-royal);">
+                <strong>🃏 CARTAS CRUPIER</strong>
+                1 Visible + 1 Oculta
+              </div>
+              <div class="gb-zone" style="text-align:center;">
+                <strong>📦 SABOT 3D</strong>
+                Origen de reparto
+              </div>
+            </div>
+
+            <div class="gb-zone" style="text-align:center; border-radius:999px; border-color:#ffe79b;">
+              <strong>⭕ CÍRCULO DE APUESTA (X:688, Y:535) — FICHAS APILADAS + «APUESTA: $X»</strong>
+            </div>
+
+            <div class="gb-zone" style="text-align:center;">
+              <strong>🃏 MANO DEL JUGADOR (TU MANO: X)</strong>
+              🎮 Botonera: <code>[PEDIR]</code> · <code>[PLANTARSE]</code> · <code>[DOBLAR]</code> · <code>[LIMPIAR]</code> · <code>[REPARTIR]</code>
+            </div>
+          </div>
+
+          <!-- Derecha: Grimorio Reglas -->
+          <div class="gb-zone" style="border-color:#9ef01a;">
+            <strong>📖 GRIMORIO «REGLAS» (X:1055)</strong>
+            Objeto diegético interactivo en cuero y cráneo. Abre el manual oficial sin interrumpir la mano actual.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Leyenda Greybox: Inicio (Bandeja $5–$500) → Obstáculo/Enemigo (Don Putrefacto) → Meta (Banca $0)</span>
+        <span><strong>Diapositiva 07 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 8: SECCIÓN 6A — DIRECCIÓN DE ARTE, PALETA Y MOODBOARD
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/story_1.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 06 · Identidad Visual y Referencias</div>
+          <h2 class="slide-title">DIRECCIÓN DE ARTE, PALETA Y MOODBOARD</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 6 · 15% RÚBRICA</div>
+      </div>
+
+      <!-- Paleta de 5 Colores Oficiales -->
+      <div class="palette-row">
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:linear-gradient(135deg,#061014,#0d2128);"></div>
+          <div class="swatch-info">
+            <strong>Negro Cripta</strong>
+            <code>#061014 / #0D2128</code><br />Muros, tinta y sombras
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:linear-gradient(135deg,#3b8c75,#9ef01a);"></div>
+          <div class="swatch-info">
+            <strong>Esmeralda &amp; Lima</strong>
+            <code>#3B8C75 / #9EF01A</code><br />Tapiz base, LEDs y brillo UI
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:linear-gradient(135deg,#e8dfc8,#b8aa8c);"></div>
+          <div class="swatch-info">
+            <strong>Marfil Hueso</strong>
+            <code>#E8DFC8 / #B8AA8C</code><br />Esqueleto y baraja 52 cartas
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:linear-gradient(135deg,#d92638,#6b1426);"></div>
+          <div class="swatch-info">
+            <strong>Carmesí Pluma</strong>
+            <code>#D92638 / #6B1426</code><br />Pluma sombrero y Casino 5
+          </div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-top" style="background:linear-gradient(135deg,#ffe79b,#f8b700);"></div>
+          <div class="swatch-info">
+            <strong>Oro Imperial</strong>
+            <code>#FFE79B / #F8B700</code><br />Títulos, corbata y victoria
+          </div>
+        </div>
+      </div>
+
+      <!-- Moodboard con 3 Referencias Oficiales del Juego -->
+      <div class="moodboard-row">
+        <div class="mood-item">
+          <img src="assets/screen_mesa_base.png" alt="Moodboard 1: Mesa" />
+          <div class="mood-cap">
+            <strong>REF. 1 · ESCENARIO EN 1.ª PERSONA</strong>
+            Cómic oscuro con trazo grueso, achurado, lámparas cenitales y rig anatómico procedural en Canvas 2D.
+          </div>
+        </div>
+        <div class="mood-item">
+          <img src="assets/story_4.png" alt="Moodboard 2: Cinemática" />
+          <div class="mood-cap">
+            <strong>REF. 2 · CINEMÁTICA ESTILO THE WITCHER</strong>
+            5 lienzos narrativos a pantalla completa con contrastes dramáticos entre verde tóxico y sombras góticas.
+          </div>
+        </div>
+        <div class="mood-item">
+          <img src="assets/screen_victoria_only.png" alt="Moodboard 3: Pantallas" />
+          <div class="mood-cap">
+            <strong>REF. 3 · ESTÉTICA UI TIPO PVZ 1 / STONE</strong>
+            Botones tallados en piedra y madera con iluminación milimétrica exclusivamente sobre el contorno poligonal.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Tipografía: <em>Luckiest Guy</em> (Display cómic) + <em>Cinzel</em> (Gótica) + <em>Outfit</em> (Legibilidad HUD)</span>
+        <span><strong>Diapositiva 08 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 9: SECCIÓN 6B — AUDIO PROCEDURAL Y FLUJO UI/UX
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_opciones.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 06 · Diseño Sonoro y Experiencia de Navegación</div>
+          <h2 class="slide-title">AUDIO (WEB AUDIO API) Y FLUJO UI / UX</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> AUDIO &amp; UX</div>
+      </div>
+
+      <div class="audio-ui-grid">
+        <!-- Columna Izquierda: Tabla SFX y BGM Procedural -->
+        <div class="comic-card lime-edge">
+          <div class="card-kicker">MOTOR DE AUDIO SINTETIZADO (0 KB EN ARCHIVOS MP3)</div>
+          <div class="card-heading">Catálogo BGM &amp; SFX en <code>SoundEngine</code></div>
+          <table class="gdd-table" style="margin-top:8px;">
+            <thead>
+              <tr>
+                <th>Sonido / Método</th>
+                <th>Tipo</th>
+                <th>Síntesis y Disparador</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>playWitcherChord()</code></td>
+                <td><span class="tag-pill gold">BGM</span></td>
+                <td>Acorde menor de 3 osciladores con filtro paso bajo (420 Hz) en cada capítulo de historia.</td>
+              </tr>
+              <tr>
+                <td><code>playChip()</code></td>
+                <td><span class="tag-pill">SFX</span></td>
+                <td>Onda <code>sine</code> aguda (1850→720 Hz) al lanzar fichas de $5 a $500.</td>
+              </tr>
+              <tr>
+                <td><code>playCardDeal()</code></td>
+                <td><span class="tag-pill">SFX</span></td>
+                <td>Ruido blanco filtrado <code>bandpass</code> (1200→420 Hz) al repartir cada carta.</td>
+              </tr>
+              <tr>
+                <td><code>playDealerVoice()</code></td>
+                <td><span class="tag-pill red">VOZ</span></td>
+                <td>Pulsos <code>sawtooth</code> (95–160 Hz) sincronizados con la mandíbula de Don Putrefacto.</td>
+              </tr>
+              <tr>
+                <td><code>playStoneClack()</code></td>
+                <td><span class="tag-pill">UI</span></td>
+                <td>Golpe de piedra (<code>triangle</code> 165→55 Hz) en hover/clic de botones y grimorio.</td>
+              </tr>
+              <tr>
+                <td><code>playWin() / Lose()</code></td>
+                <td><span class="tag-pill gold">ESTADO</span></td>
+                <td>Arpegio mayor ascendente en victoria; descenso cromático grave en derrota.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Columna Derecha: Flujo de Menús y Pantallas -->
+        <div class="comic-card gold-edge ui-flow-box">
+          <div class="card-kicker">ARQUITECTURA DE MENÚS Y PANTALLAS EN PHASER</div>
+          <div class="card-heading">Flujo Completo de Escenas</div>
+
+          <div class="flow-row">
+            <div class="flow-pill">CARGANDO...<br /><small>BootLoading</small></div>
+            <span class="flow-arr">➜</span>
+            <div class="flow-pill main">MENÚ INICIO<br /><small>MainMenu</small></div>
+            <span class="flow-arr">➜</span>
+            <div class="flow-pill">CINEMÁTICA<br /><small>5 Capítulos</small></div>
+          </div>
+
+          <div class="flow-row">
+            <div class="flow-pill">PERSONALIZAR<br /><small>Zona WIP</small></div>
+            <span class="flow-arr">⇄</span>
+            <div class="flow-pill">MAPA 5 CASINOS<br /><small>CasinoMap</small></div>
+            <span class="flow-arr">➜</span>
+            <div class="flow-pill main">MESA 1.ª PERS.<br /><small>BlackjackScene</small></div>
+          </div>
+
+          <div class="flow-row">
+            <div class="flow-pill">PAUSA / AJUSTES<br /><small>Slider Calavera</small></div>
+            <span class="flow-arr">⇄</span>
+            <div class="flow-pill" style="border-color:#9ef01a;">VICTORIA ($0)<br /><small>Desbloqueo</small></div>
+            <span class="flow-arr">/</span>
+            <div class="flow-pill" style="border-color:#ff5969;">DERROTA<br /><small>Reintentar</small></div>
+          </div>
+
+          <div class="mini-screens">
+            <img src="assets/screen_pausa.png" alt="Pausa" />
+            <img src="assets/screen_opciones.png" alt="Opciones" />
+            <img src="assets/screen_derrota_only.png" alt="Derrota" />
+          </div>
+          <div style="font-size:12px; color:#b8cbd0; text-align:center;">
+            Control de volumen con deslizador de calavera, alternancia de Pantalla Completa y Pausa sin perder la mano.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>RIP &amp; Deal GDD</strong> · Audio 100% libre de derechos (CC0) y UI sin desplazamientos en hover</span>
+        <span><strong>Diapositiva 09 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DIAPOSITIVA 10: SECCIÓN 7 — ALCANCE TÉCNICO, MVP Y MATRIZ MOSCOW
+       ========================================================================= -->
+  <section class="slide">
+    <div class="slide-bg-img" style="background-image: url('assets/screen_desarrollo.png');"></div>
+    <div class="slide-vignette"></div>
+    <div class="slide-border-frame"></div>
+    <div class="slide-inner">
+      <div class="slide-header">
+        <div>
+          <div class="slide-eyebrow">Sección 07 · Plan de Producción, Ingeniería y Alcance Realista</div>
+          <h2 class="slide-title">ALCANCE TÉCNICO (MVP) Y MATRIZ MoSCoW</h2>
+        </div>
+        <div class="slide-num-pill"><span class="dot"></span> SECCIÓN 7 · 20% RÚBRICA</div>
+      </div>
+
+      <!-- Matriz MoSCoW -->
+      <div class="moscow-grid">
+        <div class="moscow-card must">
+          <h4 style="color:#9ef01a;">🟩 MUST HAVE (Indispensable en MVP) <span class="tag-pill">✓ LISTO</span></h4>
+          <ul>
+            <li>Motor oficial de <strong>Blackjack 21</strong> (52 cartas, As 1/11, Pedir, Plantarse, Doblar, pago 3:2).</li>
+            <li>Mesa 1.ª persona con <strong>Don Putrefacto articulado</strong> (cráneo, mandíbula y manos).</li>
+            <li>Bandeja de piedra con <strong>5 fichas ($5 a $500)</strong> y 5 contadores digitales LED.</li>
+            <li>Progresión en <strong>Mapa de 5 Casinos</strong> (banca a $0) y <strong>5 tapices de mesa únicos</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="moscow-card should">
+          <h4 style="color:#38bdf8;">🟦 SHOULD HAVE (Calidad de Producción) <span class="tag-pill">✓ LISTO</span></h4>
+          <ul>
+            <li><strong>Cinemática estilo The Witcher</strong> con 5 ilustraciones originales a pantalla completa.</li>
+            <li>Pantallas independientes de <strong>Victoria</strong>, <strong>Derrota</strong>, <strong>Pausa</strong> y <strong>Opciones</strong>.</li>
+            <li>Iluminación milimétrica sobre el borde exacto de cada botón sin desplazamientos.</li>
+            <li><strong>Escaparate Web estilo World of Warcraft</strong> + Pipeline <strong>CI/CD</strong> (GitHub Pages e Itch.io).</li>
+          </ul>
+        </div>
+
+        <div class="moscow-card could">
+          <h4 style="color:#f8b700;">🟨 COULD HAVE (Extras Incluidos) <span class="tag-pill gold">✓ LISTO</span></h4>
+          <ul>
+            <li><strong>Grimorio físico «REGLAS»</strong> consultable sobre la mesa durante la partida.</li>
+            <li><strong>Tienda Post-Mortem satírica</strong> con recarga gratuita y humor anti-microtransacciones.</li>
+            <li>Sección <code>PERSONALIZAR</code> con aviso visual de <em>Zona en Desarrollo</em> para futura expansión.</li>
+          </ul>
+        </div>
+
+        <div class="moscow-card wont">
+          <h4 style="color:#ff6b7a;">🟥 WON'T HAVE (Descartado por Alcance) <span class="tag-pill red">FUERA V1</span></h4>
+          <ul>
+            <li>Multijugador en red en tiempo real (WebSockets) con varios jugadores por mesa.</li>
+            <li>Tienda completa de cosméticos 2D/3D para personalizar al avatar del jugador.</li>
+            <li>Otros minijuegos antiguos (<em>Suerte &amp; Fruta</em> y <em>Paranoia Walk</em>), ocultos por canon para concentrar el 100% en <strong>RIP &amp; Deal</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Stack Tecnológico y CI/CD -->
+      <div class="tech-strip">
+        <div class="tech-pill">
+          <strong>⚙️ MOTOR &amp; CANVAS</strong>
+          Phaser 3.87.0 (WebGL2) + HTML5 Canvas 2D Procedural (<code>AssetFactory</code>)
+        </div>
+        <div class="tech-pill">
+          <strong>🔊 AUDIO &amp; PERSISTENCIA</strong>
+          W3C Web Audio API (<code>SoundEngine</code>) + <code>localStorage</code> (<code>rip_deal_save_v3</code>)
+        </div>
+        <div class="tech-pill">
+          <strong>🚀 DESPLIEGUE CI/CD</strong>
+          GitHub Actions (<code>deploy-pages.yml</code> + <code>deploy-itchio.yml</code> con Butler CLI)
+        </div>
+        <div class="tech-pill">
+          <strong>🌐 ENLACES EN VIVO</strong>
+          GitHub Pages (Raíz + <code>/juego/</code>) · Itch.io HTML5 · <code>GDD.md</code>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span><strong>Leonardo Maldonado · Scorguss Undead Studio (EPN - ISWD823 GR3)</strong> · ¡Gracias por jugar RIP &amp; Deal!</span>
+        <span><strong>Diapositiva 10 / 10</strong></span>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
