@@ -19,6 +19,8 @@
    👉 **[https://scorguss.itch.io/rip-and-deal-blackjack-21](https://scorguss.itch.io/rip-and-deal-blackjack-21)**
 4. 🤖 **Archivo YAML de Automatización CI/CD (GitHub Actions + Butler):**  
    👉 **[.github/workflows/deploy-itchio.yml](.github/workflows/deploy-itchio.yml)** y **[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)**
+5. 📘 **Examen — Game Design Document Oficial (GDD en Markdown):**  
+   👉 **[GDD.md](GDD.md)** *(Biblia de producción completa con las 7 secciones obligatorias, enfoque MDA, Core Loop, Tabla de Mecánicas, 5 Niveles/Tapices, Greybox y Matriz MoSCoW)*.
 
 ---
 
